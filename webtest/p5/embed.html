@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="ninja-test-page" content="p5-v1">
+<title>Ninja web test page p5-v1</title>
+<!-- Test page for the Ninja Video web screen (browser strengthening parcel D: leaving for a recording, coming back). Same clip as page p2 (../p2/clip.mp4). Modes, chosen by ?mode=
+     iframe     one same-origin frame (frame.html) fills the page; the clip plays inside it with sound after a touch on its Play button; the parent writes body data-frame (shown by the runner, never judged)
+     sandbox    the same frame with sandbox="allow-scripts" (an opaque origin: the nearest test of a cross-origin embed without a second site)
+     audio      no video: an audio element and a new Audio() play the clip's sound after a touch on the page's Play button
+     webaudio   an oscillator tone through Web Audio after a touch on the page's Play button
+     promo      the main video plays by itself with sound; when it pauses, a second muted video starts (event-driven); body data-promo = none, playing or blocked
+     lateblock  the main video plays by itself; its play() is then replaced by a function whose promise is rejected on the page's own visibilitychange to hidden (a late "blocked")
+     cookie     text only: sets a cookie on the first load (body data-cookie = set) and says found on a later load while the cookie lives (180 s)
+     No timers, no other requests, no tracking. It is not linked from the site. It must not change once published: the app's checks read its title. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: sans-serif; }
+  video { width: 100%; display: block; }
+  iframe { position: fixed; left: 0; top: 0; width: 100%; height: 100%; border: 0; }
+  #play { position: fixed; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 44px; background: #1a73e8; color: #fff; border: 0; }
+  #play[hidden], #promo[hidden] { display: none; }
+  #text { padding: 24px; font-size: 22px; line-height: 1.4; }
+</style>
+</head>
+<body data-state="loading" data-frame="none" data-promo="none" data-cookie="none">
+<div id="stage"></div>
+<button id="play" hidden>Play</button>
+<div id="text"></div>
+<script>
+(function () {
+  var mode = (location.search.match(/[?&]mode=([a-z]+)/) || [])[1] || 'iframe';
+  var stage = document.getElementById('stage');
+  var play = document.getElementById('play');
+  var text = document.getElementById('text');
+  var CLIP = '../p2/clip.mp4';
+  var body = document.body;
+  var state = function (s) { body.setAttribute('data-state', s); };
+  function video(muted) {
+    var v = document.createElement('video');
+    v.src = CLIP; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = !!muted;
+    stage.appendChild(v);
+    return v;
+  }
+  function start(v, onBlocked) {
+    var p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(onBlocked || function () { state('blocked'); });
+  }
+  function tapToStart(go) {
+    play.hidden = false;
+    play.addEventListener('click', function () { play.hidden = true; go(); });
+  }
+  if (mode === 'iframe' || mode === 'sandbox') {
+    var f = document.createElement('iframe');
+    if (mode === 'sandbox') f.setAttribute('sandbox', 'allow-scripts');
+    f.setAttribute('allow', 'autoplay');
+    f.src = 'frame.html';
+    window.addEventListener('message', function (e) {
+      if (e.data && typeof e.data.state === 'string') body.setAttribute('data-frame', e.data.state);
+    });
+    stage.appendChild(f);
+    state('ready');
+  } else if (mode === 'audio') {
+    var a = document.createElement('audio');
+    a.src = CLIP;
+    stage.appendChild(a);
+    var b = new Audio(CLIP);
+    a.addEventListener('play', function () { state('playing'); });
+    state('ready');
+    tapToStart(function () { start(a); start(b); });
+  } else if (mode === 'webaudio') {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    state('ready');
+    tapToStart(function () {
+      var ctx = new AC();
+      ctx.addEventListener('statechange', function () { if (ctx.state === 'running') state('playing'); });
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      gain.gain.value = 0.2;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      if (ctx.state === 'suspended') ctx.resume();
+    });
+  } else if (mode === 'promo') {
+    var main = video(false);
+    var promo = video(true);
+    promo.addEventListener('play', function () { body.setAttribute('data-promo', 'playing'); });
+    main.addEventListener('play', function () { state('playing'); });
+    main.addEventListener('pause', function () {
+      state('paused');
+      start(promo, function () { body.setAttribute('data-promo', 'blocked'); });
+    });
+    start(main);
+  } else if (mode === 'lateblock') {
+    var m = video(false);
+    var waiting = [];
+    m.addEventListener('play', function () { state('playing'); });
+    start(m);
+    m.play = function () { return new Promise(function (resolve, reject) { waiting.push(reject); }); };
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'hidden') return;
+      while (waiting.length) waiting.shift()(new DOMException('blocked late', 'NotAllowedError'));
+    });
+  } else if (mode === 'cookie') {
+    var found = document.cookie.indexOf('ninjaP5=1') >= 0;
+    if (!found) document.cookie = 'ninjaP5=1; max-age=180; path=/; SameSite=Lax';
+    body.setAttribute('data-cookie', found ? 'found' : 'set');
+    text.textContent = 'Ninja test page p5, mode cookie: ' + (found ? 'found' : 'set') + '.';
+    state('ready');
+  } else {
+    text.textContent = 'Ninja test page p5: unknown mode.';
+  }
+})();
+</script>
+</body>
+</html>
