@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="ninja-test-page" content="p5-v1">
+<title>Ninja web soak page p5-v1</title>
+<!-- Real-sound soak page for the Ninja Video web screen and for TV Week (design DESIGN-P4S-strengthening.md section 8). It hosts NO audio or video file: one <video> element streams free
+     public-domain video straight from the archives below by https, one item after the next, about 59 minutes of talk, music and advert-style voice-over, and starts again from the first
+     (a loop; with ?passes=N in the address it stops after N whole lists, data-state done: TV Week's button uses ?passes=1 so the sound ends by itself). It never says "ninja" on purpose: the point is to see whether real web sound is ever mistaken for a command. No timers: the next item starts on the video's own "ended"
+     (or "error": an item that cannot be fetched is skipped and counted). If the phone's browser will not start sound by itself, the big Play button starts it (one touch).
+     Body data attributes (shown, never judged): data-state (loading, playing, blocked, failed, done), data-item (the item now playing, 1 to N), data-played (items finished), data-errors (items skipped), data-loops (whole lists finished).
+     Sources (2 Dec 2026; the phone, not the machine that wrote this, fetches them: every direct address is UNVERIFIED-live unless marked otherwise; durations are the archive's own page values):
+     # | title | page | direct address | licence statement (as on the page) | duration | kind
+     1 | A Wonderful New World of Fords (1960 Ford Spot) | https://archive.org/details/Wonderfu1960 | https://archive.org/download/Wonderfu1960/Wonderfu1960_512kb.mp4 | Public Domain (Creative Commons Public Domain designation) | 182 s | advert
+     2 | A is for Atom (1953) | https://archive.org/details/isforAto1953 | https://archive.org/download/isforAto1953/isforAto1953_512kb.mp4 | Public Domain (Creative Commons Public Domain designation) | 883 s | talk (narrated film)
+     3 | Paramount Screen Songs: Little Brown Jug (1948) | https://archive.org/details/paramounts-screen-songs-the-famous-studios-collection-1948-50 | https://archive.org/download/paramounts-screen-songs-the-famous-studios-collection-1948-50/Screen%20Songs%20-%20Little%20Brown%20Jug%20%281948%29.mp4 | Public Domain Mark 1.0 | not on the page (a file of 27.8 MB, about 7 minutes: UNVERIFIED) | music (sing-along)
+     4 | 1955 Chevrolet Screen Ads | https://archive.org/details/1955Chev1955 | https://archive.org/download/1955Chev1955/1955Chev1955_512kb.mp4 | Public Domain (Creative Commons Public Domain designation) | 527 s | advert voice-over
+     5 | Lucky Strike Cigarette Commercial: Square Dance (1948) | https://archive.org/details/LuckyStr1948_2 | https://archive.org/download/LuckyStr1948_2/LuckyStr1948_2_512kb.mp4 | Public Domain (Creative Commons Public Domain designation) | 58 s | advert
+     6 | Lift Every Voice and Sing - United States Navy Band | https://commons.wikimedia.org/wiki/File:Lift_Every_Voice_and_Sing_-_United_States_Navy_Band.webm | https://upload.wikimedia.org/wikipedia/commons/6/6a/Lift_Every_Voice_and_Sing_-_United_States_Navy_Band.webm (the folder letters are the file name's MD5: UNVERIFIED-live) | free of known restrictions under copyright law, Public Domain Mark 1.0 (lyrics, composition and performance each marked Public domain) | 189 s | music (band)
+     7 | How to Use Classroom Films (1963) | https://archive.org/details/HowtoUse1963 | https://archive.org/download/HowtoUse1963/HowtoUse1963_512kb.mp4 | Public Domain (Creative Commons Public Domain designation) | 862 s | talk (narrated film)
+     8 | Paramount Screen Songs: Comin' Round The Mountain (1949) | https://archive.org/details/paramounts-screen-songs-the-famous-studios-collection-1948-50 | https://archive.org/download/paramounts-screen-songs-the-famous-studios-collection-1948-50/Screen%20Songs%20-%20Comin%27%20Round%20The%20Mountain%20%281949%29.mp4 | Public Domain Mark 1.0 | not on the page (a file of 17.6 MB, about 7 minutes: UNVERIFIED) | music (sing-along)
+     Known durations add up to 2701 s (45 minutes); the two songs bring the list to about 59 minutes (UNVERIFIED). The first 35 minutes hold talk, adverts and music. Data for one pass: about 215 MB.
+     No item's title says "ninja" (titles read on 2 Dec). The spoken words of the items were not listened to or searched: UNVERIFIED (the soak itself counts what the recognisers hear). It must not change once published: the app's checks read its title. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: sans-serif; }
+  video { width: 100%; display: block; background: #000; }
+  #play { position: fixed; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 44px; background: #1a73e8; color: #fff; border: 0; }
+  #play[hidden] { display: none; }
+  #text { padding: 16px; font-size: 18px; line-height: 1.4; }
+</style>
+</head>
+<body data-state="loading" data-item="0" data-played="0" data-errors="0" data-loops="0">
+<video id="v" playsinline controls preload="auto"></video>
+<button id="play" hidden>Play</button>
+<div id="text"></div>
+<script>
+(function () {
+  var LIST = [
+    { t: 'Ford spot 1960', u: 'https://archive.org/download/Wonderfu1960/Wonderfu1960_512kb.mp4' },
+    { t: 'A is for Atom 1953', u: 'https://archive.org/download/isforAto1953/isforAto1953_512kb.mp4' },
+    { t: 'Screen Songs: Little Brown Jug 1948', u: 'https://archive.org/download/paramounts-screen-songs-the-famous-studios-collection-1948-50/Screen%20Songs%20-%20Little%20Brown%20Jug%20%281948%29.mp4' },
+    { t: 'Chevrolet screen ads 1955', u: 'https://archive.org/download/1955Chev1955/1955Chev1955_512kb.mp4' },
+    { t: 'Lucky Strike square dance 1948', u: 'https://archive.org/download/LuckyStr1948_2/LuckyStr1948_2_512kb.mp4' },
+    { t: 'Lift Every Voice and Sing, Navy Band', u: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/Lift_Every_Voice_and_Sing_-_United_States_Navy_Band.webm' },
+    { t: 'How to Use Classroom Films 1963', u: 'https://archive.org/download/HowtoUse1963/HowtoUse1963_512kb.mp4' },
+    { t: 'Screen Songs: Comin Round The Mountain 1949', u: 'https://archive.org/download/paramounts-screen-songs-the-famous-studios-collection-1948-50/Screen%20Songs%20-%20Comin%27%20Round%20The%20Mountain%20%281949%29.mp4' }
+  ];
+  var body = document.body;
+  var v = document.getElementById('v');
+  var play = document.getElementById('play');
+  var text = document.getElementById('text');
+  var at = 0, played = 0, errors = 0, loops = 0, inARow = 0;
+  var passes = parseInt((location.search.match(/[?&]passes=(\d+)/) || [])[1] || '0', 10);   // 0 = for ever
+  function set(name, value) { body.setAttribute('data-' + name, String(value)); }
+  function show() { text.textContent = 'Item ' + (at + 1) + ' of ' + LIST.length + ': ' + LIST[at].t + ' (finished ' + played + ', skipped ' + errors + ', lists ' + loops + ')'; }
+  function begin() {
+    var p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(function (e) { if (e && e.name === 'NotAllowedError') { set('state', 'blocked'); play.hidden = false; } });
+  }
+  function load() {
+    v.src = LIST[at].u;
+    set('item', at + 1);
+    show();
+    begin();
+  }
+  function next() {
+    at += 1;
+    if (at >= LIST.length) {
+      at = 0; loops += 1; set('loops', loops);
+      if (passes > 0 && loops >= passes) { set('state', 'done'); text.textContent = 'Done: ' + loops + ' list(s) played, ' + errors + ' skipped.'; return; }
+    }
+    load();
+  }
+  v.addEventListener('playing', function () { inARow = 0; set('state', 'playing'); play.hidden = true; });
+  v.addEventListener('ended', function () { played += 1; set('played', played); next(); });
+  v.addEventListener('error', function () {
+    errors += 1; inARow += 1; set('errors', errors);
+    if (inARow >= LIST.length) { set('state', 'failed'); text.textContent = 'No item could be fetched (' + errors + ' skipped).'; return; }
+    next();
+  });
+  play.addEventListener('click', function () { play.hidden = true; begin(); });
+  load();
+})();
+</script>
+</body>
+</html>
