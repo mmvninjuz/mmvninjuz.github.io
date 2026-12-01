@@ -26,7 +26,7 @@
 </style>
 </head>
 <body data-state="loading" data-fs="off">
-<div id="wrap"><video id="v" src="../p2/clip.mp4" playsinline preload="auto"></video></div>
+<div id="wrap"><video id="v" playsinline preload="auto"></video></div>
 <button id="play" class="big" hidden>Play</button>
 <button id="fs" class="big" hidden>Full screen</button>
 <div id="text" hidden>This page has text and no video. Ninja test page p4, mode none.</div>
@@ -46,6 +46,7 @@
   var playedOnce = false;
   document.addEventListener('fullscreenchange', fsChanged);
   document.addEventListener('webkitfullscreenchange', fsChanged);
+  if (mode !== 'none') v.src = '../p2/clip.mp4';
   v.addEventListener('loadedmetadata', function () { state('ready'); });
   v.addEventListener('play', function () { if (!fsOn()) state('playing'); });
   v.addEventListener('pause', function () { if (!fsOn()) state('paused'); });
@@ -55,7 +56,7 @@
     if (p && typeof p.catch === 'function') p.catch(function () { state('blocked'); });
   }
   if (mode === 'none') {
-    wrap.hidden = true;
+    wrap.parentNode.removeChild(wrap);   // no video element is left in the page (it has no source, so nothing loads); v stays only as an unattached object
     document.getElementById('text').hidden = false;
     state('ready');
   } else if (mode === 'tap' || mode === 'fs') {
