@@ -12,7 +12,7 @@
      audio      no video: an audio element and a new Audio() play the clip's sound after a touch on the page's Play button
      webaudio   an oscillator tone through Web Audio after a touch on the page's Play button
      promo      the main video plays by itself with sound; when it pauses, a second muted video starts (event-driven); body data-promo = none, playing or blocked
-     lateblock  the main video plays by itself; its play() is then replaced by a function whose promise is rejected on the page's own visibilitychange to hidden (a late "blocked")
+     lateblock  the main video does NOT play by itself (the page waits, body data-state = ready); its play() is a function whose promise stays pending and is rejected on the page's own visibilitychange to hidden (a late "blocked"). So "ninja resume" is accepted (the video is paused), play() is pending, and the rejection can only come after the page is hidden
      cookie     text only: sets a cookie on the first load (body data-cookie = set) and says found on a later load while the cookie lives (180 s)
      No timers, no other requests, no tracking. It is not linked from the site. It must not change once published: the app's checks read its title. -->
 <style>
@@ -97,7 +97,7 @@
     var m = video(false);
     var waiting = [];
     m.addEventListener('play', function () { state('playing'); });
-    start(m);
+    state('ready');
     m.play = function () { return new Promise(function (resolve, reject) { waiting.push(reject); }); };
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'hidden') return;
