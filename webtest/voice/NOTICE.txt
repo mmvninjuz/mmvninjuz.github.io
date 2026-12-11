@@ -1,0 +1,6 @@
+Ninja voice test page (ninjuz.com/webtest/voice). Test page only, not linked from the site.
+
+vosk.js and recognizer-processor.js: vosk-browser by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache License 2.0.
+model.tar.gz: vosk-model-small-en-us-0.15 by Alpha Cephei, https://alphacephei.com/vosk/models, Apache License 2.0.
+  (The same speech model the Ninja music app uses.)
+songs/nut.mp3 and songs/eric-in-bangkok.mp3: Puna Pty Ltd demo songs (80-second clips). Let It Go is the site's own ../../ninja-demo-song.mp3.

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ninja voice test</title>
+<style>
+:root{--y:#f2cc1e;--bg:#1b1d22;--card:#25282e;--line:#383b43;--txt:#eceef1;--dim:#a9acb3}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:16px 16px 40px;line-height:1.45;max-width:560px;margin:0 auto}
+h1{font-size:22px;color:var(--y);margin:4px 0 12px}
+.step{margin:12px 0 6px;font-size:16px}
+.step b{color:var(--y)}
+#go{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:var(--y);color:#1b1d22;font:700 19px system-ui,sans-serif;margin:8px 0}
+#go.on{background:#fff}
+#go:disabled{opacity:.7}
+#state{color:var(--dim);font-size:15px;min-height:22px}
+.phone{background:#0e0f12;border:2px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;text-align:center}
+#heard{color:var(--dim);font-size:16px;min-height:24px}
+#did{font-size:22px;font-weight:700;margin:6px 0;min-height:30px}
+#np{color:var(--y);font-size:15px;min-height:20px}
+#vol{color:var(--dim);font-size:14px}
+ul{list-style:none;padding:0;margin:6px 0}
+li{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card);font-size:16px}
+li i{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+li.ok i{background:var(--y);border-color:var(--y);color:#1b1d22}
+li.ok i::after{content:"✓"}
+#log{font:13px ui-monospace,monospace;white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;color:var(--dim);max-height:220px;overflow:auto}
+.note{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<h1>Ninja voice test</h1>
+<p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. The first time, it downloads about 47 MB.</p>
+<button id="go" type="button">Start</button>
+<p id="state">Not listening yet.</p>
+<div class="phone" aria-live="polite">
+<div id="heard">Say “Ninja play Let It Go”</div>
+<div id="did">N</div>
+<div id="np"></div>
+<div id="vol"></div>
+</div>
+<p class="step"><b>2.</b> Say each command. Each one gets a tick when Ninja catches it.</p>
+<ul id="list"></ul>
+<p class="step"><b>3.</b> If you can, try it again with your Bluetooth earbuds in.</p>
+<p class="note">What Ninja heard and did:</p>
+<div id="log">Nothing yet.</div>
+<p class="note">Test page. Ninja listens inside your browser. Nothing you say leaves your phone.</p>
+<audio id="song" preload="none"></audio>
+<script src="vosk.js"></script>
+<script>
+{
+// The three demo songs, in playing order. Let It Go is the same file the home page plays.
+const SONGS = [
+ {title: 'Let It Go', src: '../../ninja-demo-song.mp3'},
+ {title: 'Nut', src: 'songs/nut.mp3'},
+ {title: 'Eric in Bangkok', src: 'songs/eric-in-bangkok.mp3'}
+];
+// Song volume steps. The top step is the cap, so your voice stays louder than the song at the mic.
+const VOLS = [0.12, 0.18, 0.25, 0.35, 0.5];
+// What Ninja listens for. A command counts only when "ninja" and the whole command come together,
+// and only when Ninja is very sure it heard "ninja" (so the songs' own singing can't set it off).
+const SURE = 0.95;
+const COMMANDS = {
+ 'ninja play let it go': {act: 'play', song: 0, tick: 'Ninja play Let It Go'},
+ 'ninja play nut': {act: 'play', song: 1, tick: 'Ninja play Nut'},
+ 'ninja play eric in bangkok': {act: 'play', song: 2, tick: 'Ninja play Eric in Bangkok'},
+ 'ninja play eric': {act: 'play', song: 2, tick: 'Ninja play Eric in Bangkok'},
+ 'ninja play': {act: 'noname'},
+ 'ninja pause': {act: 'pause', tick: 'Ninja pause'},
+ 'ninja paws': {act: 'pause', tick: 'Ninja pause'},
+ 'ninja resume': {act: 'resume', tick: 'Ninja resume'},
+ 'ninja next': {act: 'next', tick: 'Ninja next'},
+ 'ninja previous': {act: 'previous', tick: 'Ninja previous'},
+ 'ninja louder': {act: 'up', tick: 'Ninja louder'},
+ 'ninja softer': {act: 'down', tick: 'Ninja softer'},
+ 'ninja volume up': {act: 'up', tick: 'Ninja volume up'},
+ 'ninja volume down': {act: 'down', tick: 'Ninja volume down'},
+ 'ninja stop': {act: 'stop', tick: 'Ninja stop'}
+};
+const PHRASES = Object.keys(COMMANDS).concat(['[unk]']);
+const TICKS = ['Ninja play Let It Go', 'Ninja play Nut', 'Ninja play Eric in Bangkok', 'Ninja pause', 'Ninja resume', 'Ninja next',
+ 'Ninja previous', 'Ninja louder', 'Ninja softer', 'Ninja volume up', 'Ninja volume down', 'Ninja stop'];
+
+const $ = id => document.getElementById(id);
+const song = $('song');
+const probe = window.probe = {ready: false, loadMs: null, heard: [], actions: [], ticks: [], errors: []};
+let cur = -1, vol = 2, model = null, mic = null, started = 0;
+song.volume = VOLS[vol];
+
+const items = {};
+TICKS.forEach(t => { const li = document.createElement('li'); li.innerHTML = '<i></i><span></span>'; li.lastChild.textContent = '“' + t + '”'; $('list').append(li); items[t] = li; });
+const clock = () => new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+function logLine(s) { const l = $('log'); const old = l.textContent === 'Nothing yet.' ? '' : l.textContent; l.textContent = clock() + '  ' + s + '\n' + old; }
+function showSong() {
+  $('np').textContent = cur < 0 ? '' : '♪ ' + SONGS[cur].title + ' · ' + (cur + 1) + ' of 3' + (song.paused ? ' (paused)' : '');
+  $('vol').textContent = 'Volume ' + (vol + 1) + ' of 5';
+}
+function playSong(i) {
+  cur = i; song.src = SONGS[i].src; song.currentTime = 0; song.volume = VOLS[vol];
+  song.play().catch(e => logLine('The song did not start: ' + e.name));
+  return 'Playing: ' + SONGS[i].title;
+}
+// Does what the command asks, the way the Ninja app does it, and returns what the phone shows.
+function act(c) {
+  const playing = !song.paused && !song.ended;
+  switch (c.act) {
+    case 'play': return playSong(c.song);
+    case 'noname': return 'Say a song name: Let It Go, Nut or Eric in Bangkok';
+    case 'pause': if (!playing) return 'Nothing is playing'; song.pause(); return 'Paused';
+    case 'resume': if (playing) return 'Already playing'; if (cur >= 0 && song.currentTime > 0) { song.play().catch(() => {}); return 'Resumed'; } return 'Nothing to resume. Say “Ninja play Let It Go”';
+    case 'next': return playSong(((cur < 0 ? 0 : cur) + 1) % 3);
+    case 'previous': return playSong(((cur < 0 ? 0 : cur) + 2) % 3);
+    case 'up': if (vol === VOLS.length - 1) return 'Already at the loudest for this demo'; vol++; song.volume = VOLS[vol]; return 'Louder';
+    case 'down': if (vol === 0) return 'Already at the softest'; vol--; song.volume = VOLS[vol]; return 'Softer';
+    case 'stop': song.pause(); song.currentTime = 0; return 'Stopped';
+  }
+}
+// Finds the longest whole command in what Vosk heard. Returns null unless "ninja" is very sure.
+function findCommand(words) {
+  let best = null;
+  const w = words.map(x => x.word);
+  for (const phrase of Object.keys(COMMANDS)) {
+    const p = phrase.split(' ');
+    for (let i = 0; i + p.length <= w.length; i++) {
+      if (p.every((x, k) => w[i + k] === x) && (!best || p.length > best.len)) best = {phrase, len: p.length, sure: words[i].conf};
+    }
+  }
+  return best;
+}
+function onHeard(result) {
+  const words = (result && result.result) || [];
+  const text = (result && result.text) || '';
+  if (!words.length || text.split(' ').every(x => x === '[unk]')) return;
+  const best = findCommand(words);
+  probe.heard.push({t: Math.round(performance.now() - started), text, words: words.map(x => [x.word, Math.round(x.conf * 100) / 100])});
+  if (!best) return;
+  if (best.sure < SURE) { logLine('Ignored “' + text + '” (not sure it was you)'); return; }
+  const c = COMMANDS[best.phrase];
+  const did = act(c);
+  $('heard').textContent = '“' + best.phrase.replace(/^ninja/, 'Ninja') + '”'; $('did').textContent = did; showSong();
+  if (c.tick && !items[c.tick].classList.contains('ok')) { items[c.tick].classList.add('ok'); probe.ticks.push(c.tick); }
+  probe.actions.push({t: Math.round(performance.now() - started), phrase: best.phrase, did});
+  logLine('Heard “' + best.phrase + '” → ' + did);
+}
+song.addEventListener('play', showSong); song.addEventListener('pause', showSong);
+song.addEventListener('ended', () => { $('did').textContent = 'Song finished'; showSong(); });
+
+// Loads Ninja's speech model. Unlike the library's own loader, this also gives up cleanly if the download fails.
+function loadModel(url) {
+  return new Promise((resolve, reject) => {
+    const m = new Vosk.Model(url);
+    m.on('load', msg => msg.result ? resolve(m) : reject(new Error('the speech files did not load')));
+    m.on('error', msg => reject(new Error(msg.error || 'the speech files did not load')));
+  });
+}
+async function start() {
+  const btn = $('go'); btn.disabled = true;
+  try {
+    if (!model) {
+      const t0 = performance.now();
+      const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
+      try { model = await loadModel(new URL('model.tar.gz', location.href).href); } finally { clearInterval(tick); }
+      probe.loadMs = Math.round(performance.now() - t0);
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false});
+    const ctx = new AudioContext();
+    const channel = new MessageChannel();
+    model.registerPort(channel.port1);
+    const rec = new model.KaldiRecognizer(ctx.sampleRate, JSON.stringify(PHRASES));
+    rec.setWords(true);
+    rec.on('result', m => onHeard(m.result));
+    rec.on('partialresult', m => { const p = m.result && m.result.partial; if (p && p.replace(/\[unk\]/g, '').trim()) $('heard').textContent = p.replace(/\[unk\]/g, '').trim() + '…'; });
+    await ctx.audioWorklet.addModule('recognizer-processor.js');
+    const node = new AudioWorkletNode(ctx, 'recognizer-processor', {channelCount: 1, numberOfInputs: 1, numberOfOutputs: 1});
+    node.port.postMessage({action: 'init', recognizerId: rec.id}, [channel.port2]);
+    node.connect(ctx.destination);
+    ctx.createMediaStreamSource(stream).connect(node);
+    mic = {stream, ctx, rec};
+    started = performance.now(); probe.ready = true;
+    $('state').textContent = 'Listening' + (probe.loadMs ? ' (ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s)' : '') + '. Tap again to stop.';
+    btn.textContent = 'Stop listening'; btn.classList.add('on');
+    logLine('Started listening');
+  } catch (e) {
+    probe.errors.push(String(e));
+    $('state').textContent = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site and tap Start again.' : 'Ninja could not get ready (' + (e && e.message || e) + '). Check your connection and tap Start again.';
+  }
+  btn.disabled = false;
+}
+function stop() {
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); try { mic.rec.remove(); } catch (e) {}
+  mic = null; probe.ready = false;
+  $('go').textContent = 'Start'; $('go').classList.remove('on'); $('state').textContent = 'Not listening.';
+  logLine('Stopped listening');
+}
+$('go').addEventListener('click', () => { mic ? stop() : start(); });
+showSong();
+}
+</script>
+</body>
+</html>
