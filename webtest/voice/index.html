@@ -52,9 +52,9 @@ li.ok i::after{content:"✓"}
 <p class="note" id="copied"></p>
 <p class="note">What Ninja heard and did:</p>
 <div id="log">Nothing yet.</div>
-<p class="note">Test page. Ninja listens inside your browser. Nothing you say leaves your phone.</p>
+<p class="note">Test page. Ninja listens inside your browser. Nothing you say leaves your phone. Ninja's files are loaded fresh each visit and not kept.</p>
 <audio id="song" preload="none"></audio>
-<script src="vosk.js"></script>
+<script src="vosk-v2.js"></script>
 <script>
 {
 // The three demo songs, in playing order. Let It Go is the same file the home page plays.
@@ -175,6 +175,18 @@ function loadModel(url) {
     m.on('error', msg => reject(new Error(msg.error || 'the speech files did not load')));
   });
 }
+// Nothing is kept between visits. Earlier versions of this page saved Ninja's files in the browser
+// (a database called "/vosk"); remove any such copy before loading.
+async function removeSavedFiles() {
+  try {
+    const dbs = indexedDB.databases ? await indexedDB.databases() : [{name: '/vosk'}];
+    for (const d of dbs) {
+      if (d.name !== '/vosk') continue;
+      await new Promise(res => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = r.onblocked = () => res(); });
+      if (indexedDB.databases) step('Removed Ninja files saved by an earlier visit');
+    }
+  } catch (e) { step('Could not check for saved files: ' + (e && e.name || e)); }
+}
 async function start() {
   const btn = $('go'); btn.disabled = true;
   let stream = null;
@@ -184,6 +196,7 @@ async function start() {
     stream = await navigator.mediaDevices.getUserMedia(MIC);
     step('Microphone allowed');
     if (!model) {
+      await removeSavedFiles();
       step('Getting Ninja ready');
       const t0 = performance.now();
       const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);

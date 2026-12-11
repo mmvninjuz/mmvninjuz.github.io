@@ -1,6 +1,8 @@
 Ninja voice test page (ninjuz.com/webtest/voice). Test page only, not linked from the site.
 
-vosk.js and recognizer-processor.js: vosk-browser by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache License 2.0.
+vosk-v2.js and recognizer-processor.js: vosk-browser by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser, Apache License 2.0.
+  Changed for this page (vosk-v2.js): the model is kept in memory only, not saved in the browser's IndexedDB,
+  and is downloaded with cache "no-store", so nothing is kept between visits.
 model-v2.tar.gz: vosk-model-small-en-us-0.15 by Alpha Cephei, https://alphacephei.com/vosk/models, Apache License 2.0.
   (The same speech model the Ninja music app uses.) Changed for this page: graph/Gr.fst, the full-English
   language model, is replaced by a one-state file holding only the word numbers of the demo's words, because
