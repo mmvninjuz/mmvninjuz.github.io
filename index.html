@@ -301,25 +301,27 @@ const CMDS=[
  {say:"Ninja resume",app:"Ninja",act:"resume"},
  {say:"Ninja volume up",app:"Ninja",act:"up"},
  {say:"Ninja volume down",app:"Ninja",act:"down"},
- {say:"Ninja stop",app:"Ninja",act:"stop"},
- {say:"Ninja record",app:"Ninja Video",glyph:"REC",status:"Recording",rec:true}
+ {say:"Ninja stop",app:"Ninja",act:"stop"}
 ];
 const EXTRA={last:{glyph:"▶",status:"Playing the video you just recorded"},slower:{glyph:"½×",status:"Playing slower"},faster:{glyph:"2×",status:"Playing faster"}};
 const $=id=>document.getElementById(id);
 const list=$('cmds'),heard=$('heard'),glyph=$('glyph'),status=$('status'),screen=$('screen'),song=$('song'),np=$('np'),prog=$('prog');
-let timer=null,vol=0.8;song.volume=vol;
+let timer=null,vol=0.6;song.volume=vol;
 const pct=()=>Math.round(vol*100)+'%';
-function act(c,said){
- // does what the command asks to the demo song, and returns what the phone shows
- const playing=!song.paused;
+const keepOn=()=>{song.volume=vol;song.play().catch(()=>{});};
+function act(c,said,was){
+ // does what the command asks to the demo song, and returns what the phone shows.
+ // was = whether the song was playing before the mic switched on (the page pauses it while listening).
+ const playing=(was===undefined)?!song.paused:was;
  switch(c.act){
-  case 'play':song.currentTime=0;song.volume=vol;song.play().catch(()=>{});return {glyph:'▶',status:c.other?'This demo has one song, so here’s “Let It Go”':'Playing “Let It Go”'};
+  case 'play':song.currentTime=0;keepOn();return {glyph:'▶',status:c.other?'This demo has one song, so here’s “Let It Go”':'Playing “Let It Go”'};
   case 'pause':if(!playing)return {glyph:'N',status:'Nothing is playing. Say “Ninja play Let It Go”.'};song.pause();return {glyph:'❚❚',status:'Paused'};
-  case 'resume':if(playing)return {glyph:'▶',status:'Already playing'};if(song.currentTime>0&&!song.ended){song.volume=vol;song.play().catch(()=>{});return {glyph:'▶',status:'Playing again'};}return {glyph:'N',status:'Nothing to resume. Say “Ninja play Let It Go”.'};
-  case 'up':vol=Math.min(1,vol+0.2);song.volume=vol;return {glyph:'+',status:'Volume up ('+pct()+')'};
-  case 'down':vol=Math.max(0.2,vol-0.2);song.volume=vol;return {glyph:'−',status:'Volume down ('+pct()+')'};
+  case 'resume':if(playing){keepOn();return {glyph:'▶',status:'Already playing'};}if(song.currentTime>0&&!song.ended){keepOn();return {glyph:'▶',status:'Playing again'};}return {glyph:'N',status:'Nothing to resume. Say “Ninja play Let It Go”.'};
+  case 'up':vol=Math.min(1,vol+0.4);if(playing)keepOn();else song.volume=vol;return {glyph:'+',status:'Volume up ('+pct()+')'};
+  case 'down':vol=Math.max(0.2,vol-0.4);if(playing)keepOn();else song.volume=vol;return {glyph:'−',status:'Volume down ('+pct()+')'};
   case 'stop':song.pause();song.currentTime=0;return {glyph:'■',status:'Stopped'};
  }
+ if(playing)keepOn();
  return c;
 }
 function show(r,said,hint){
@@ -339,7 +341,6 @@ song.addEventListener('timeupdate',()=>{np.hidden=!(song.currentTime>0);prog.sty
 song.addEventListener('ended',()=>{glyph.className='glyph';glyph.textContent='N';status.textContent='Song finished';np.hidden=true;song.currentTime=0;});
 function match(text){
  const s=' '+String(text).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
- if(/ record| recording /.test(s))return CMDS[6];
  if(/ last video /.test(s))return EXTRA.last;
  if(/ slower | slow down | slow mo/.test(s))return EXTRA.slower;
  if(/ faster | speed up /.test(s))return EXTRA.faster;
@@ -357,15 +358,16 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$('mic'),miclabel=$('miclabel');
 if(SR&&window.isSecureContext){
  mic.hidden=false;$('micnote').hidden=false;
- let rec=null,ducked=false;
- const unduck=()=>{if(ducked){song.volume=vol;ducked=false;}};
- const idle=()=>{mic.classList.remove('on');miclabel.textContent='Tap and say a command';rec=null;unduck();};
+ let rec=null,held=false;
+ // held: the song was playing when the mic switched on, so the page paused it while listening
+ const carryOn=()=>{if(held){held=false;keepOn();}};
+ const idle=()=>{mic.classList.remove('on');miclabel.textContent='Tap and say a command';rec=null;carryOn();};
  mic.addEventListener('click',()=>{
   if(rec){rec.stop();return;}
   try{rec=new SR();}catch(e){status.textContent='Your browser can’t listen here. Tap a command instead.';return;}
   rec.lang='en-AU';rec.interimResults=true;rec.maxAlternatives=1;
   let done=false;
-  if(!song.paused){song.volume=Math.max(0.05,vol*0.2);ducked=true;} // music down while listening
+  held=!song.paused&&!song.ended;if(held)song.pause(); // the page pauses the song itself while listening, so the phone's own handling of the mic can't change it
   btns.forEach(b=>b.setAttribute('aria-pressed','false'));
   clearInterval(timer);bringPhone();screen.classList.add('on');heard.textContent='Say “Ninja”…';glyph.className='glyph';glyph.textContent='N';status.textContent='Listening';
   mic.classList.add('on');miclabel.textContent='Listening… tap to stop';
@@ -373,12 +375,12 @@ if(SR&&window.isSecureContext){
    let txt='';for(let k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
    heard.textContent=txt;
    if(e.results[e.results.length-1].isFinal){
-    done=true;unduck();const c=match(txt);
-    if(c)show(act(c,txt),txt,/ninja/i.test(txt)?'':'(Tip: start with “Ninja”.)');
-    else show({glyph:'?',status:'Try “Ninja pause” or “Ninja play Let It Go”.'},txt);
+    done=true;const was=held;held=false;const c=match(txt);
+    if(c)show(act(c,txt,was),txt,/ninja/i.test(txt)?'':'(Tip: start with “Ninja”.)');
+    else{if(was)keepOn();show({glyph:'?',status:'Try “Ninja pause” or “Ninja play Let It Go”.'},txt);}
    }
   };
-  rec.onerror=e=>{done=true;unduck();screen.classList.remove('on');glyph.className='glyph';glyph.textContent='!';
+  rec.onerror=e=>{done=true;carryOn();screen.classList.remove('on');glyph.className='glyph';glyph.textContent='!';
    status.textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'The mic isn’t allowed here. Allow it for this site, or tap a command.':e.error==='no-speech'?'Didn’t hear anything. Tap the mic and try again.':'The mic didn’t work just now. Tap a command instead.';};
   rec.onend=()=>{if(!done){screen.classList.remove('on');glyph.textContent='N';status.textContent='Didn’t catch that. Tap the mic and try again.';}idle();};
   try{rec.start();}catch(e){idle();status.textContent='The mic didn’t start. Tap a command instead.';}
