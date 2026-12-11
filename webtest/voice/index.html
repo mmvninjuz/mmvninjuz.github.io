@@ -28,6 +28,8 @@ li.ok i{background:var(--y);border-color:var(--y);color:#1b1d22}
 li.ok i::after{content:"✓"}
 #log{font:13px ui-monospace,monospace;white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;color:var(--dim);max-height:220px;overflow:auto}
 .note{color:var(--dim);font-size:14px}
+.diag{font:13px ui-monospace,monospace;white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;color:var(--txt)}
+.copy{border:0;border-radius:999px;padding:10px 18px;margin:8px 0 0;background:#383b43;color:var(--txt);font:600 15px system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -44,6 +46,10 @@ li.ok i::after{content:"✓"}
 <p class="step"><b>2.</b> Say each command. Each one gets a tick when Ninja catches it.</p>
 <ul id="list"></ul>
 <p class="step"><b>3.</b> If you can, try it again with your Bluetooth earbuds in.</p>
+<p class="note">Ninja check (for the test):</p>
+<div id="diag" class="diag">Not started.</div>
+<button id="copy" type="button" class="copy">Copy report</button>
+<p class="note" id="copied"></p>
 <p class="note">What Ninja heard and did:</p>
 <div id="log">Nothing yet.</div>
 <p class="note">Test page. Ninja listens inside your browser. Nothing you say leaves your phone.</p>
@@ -86,6 +92,17 @@ const TICKS = ['Ninja play Let It Go', 'Ninja play Nut', 'Ninja play Eric in Ban
 const $ = id => document.getElementById(id);
 const song = $('song');
 const probe = window.probe = {ready: false, loadMs: null, heard: [], actions: [], ticks: [], errors: []};
+// Ninja check: what the page itself can see, step by step
+const diag = probe.diag = {steps: [], engineAtStart: '', engineNow: '', rate: 0, level: 0, loudest: 0, partials: 0, results: 0, last: ''};
+const step = s => { diag.steps.push(clock() + ' ' + s); showDiag(); };
+function showDiag() {
+  const bar = '█'.repeat(Math.min(20, Math.round(diag.level / 2))) || '·';
+  $('diag').textContent = 'Sound reaching the page: ' + bar + ' (' + Math.round(diag.level) + ', loudest ' + Math.round(diag.loudest) + ')\n'
+    + 'Audio engine: ' + (diag.engineNow || '-') + (diag.rate ? ' @ ' + diag.rate + ' Hz' : '') + (diag.engineAtStart ? ' (started ' + diag.engineAtStart + ')' : '') + '\n'
+    + 'Ninja listening updates: ' + diag.partials + ', finished phrases: ' + diag.results + '\n'
+    + 'Last heard: ' + (diag.last || '-') + '\n'
+    + 'Steps:\n  ' + diag.steps.join('\n  ');
+}
 let cur = -1, vol = 2, model = null, mic = null, started = 0;
 song.volume = VOLS[vol];
 
@@ -130,10 +147,13 @@ function findCommand(words) {
   return best;
 }
 function onHeard(result) {
+  diag.results++;
   const words = (result && result.result) || [];
   const text = (result && result.text) || '';
   if (!words.length || text.split(' ').every(x => x === '[unk]')) return;
   const best = findCommand(words);
+  diag.last = words.map(x => x.word + ' ' + Math.round(x.conf * 100) + '%').join(', '); showDiag();
+  if (!best) logLine('Heard “' + text + '” (not a command)');
   probe.heard.push({t: Math.round(performance.now() - started), text, words: words.map(x => [x.word, Math.round(x.conf * 100) / 100])});
   if (!best) return;
   if (best.sure < SURE) { logLine('Ignored “' + text + '” (not sure it was you)'); return; }
@@ -160,33 +180,44 @@ async function start() {
   let stream = null;
   try {
     // Ask for the microphone first. Ninja's listening files load only after the visitor allows it.
-    $('state').textContent = 'Allow the microphone to start Ninja.';
+    step('Start tapped'); $('state').textContent = 'Allow the microphone to start Ninja.';
     stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false});
+    step('Microphone allowed');
     if (!model) {
+      step('Getting Ninja ready');
       const t0 = performance.now();
       const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
       try { model = await loadModel(new URL('model.tar.gz', location.href).href); } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0);
+      step('Ninja ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s');
     }
     const ctx = new AudioContext();
+    diag.engineAtStart = ctx.state; diag.rate = ctx.sampleRate; step('Audio engine ' + ctx.state);
+    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} step('Audio engine now ' + ctx.state); }
+    ctx.onstatechange = () => { diag.engineNow = ctx.state; showDiag(); };
+    diag.engineNow = ctx.state;
     const channel = new MessageChannel();
     model.registerPort(channel.port1);
     const rec = new model.KaldiRecognizer(ctx.sampleRate, JSON.stringify(PHRASES));
     rec.setWords(true);
     rec.on('result', m => onHeard(m.result));
-    rec.on('partialresult', m => { const p = m.result && m.result.partial; if (p && p.replace(/\[unk\]/g, '').trim()) $('heard').textContent = p.replace(/\[unk\]/g, '').trim() + '…'; });
+    rec.on('partialresult', m => { diag.partials++; if (diag.partials % 10 === 0) showDiag(); const p = m.result && m.result.partial; if (p && p.replace(/\[unk\]/g, '').trim()) $('heard').textContent = p.replace(/\[unk\]/g, '').trim() + '…'; });
     await ctx.audioWorklet.addModule('recognizer-processor.js');
     const node = new AudioWorkletNode(ctx, 'recognizer-processor', {channelCount: 1, numberOfInputs: 1, numberOfOutputs: 1});
     node.port.postMessage({action: 'init', recognizerId: rec.id}, [channel.port2]);
     node.connect(ctx.destination);
-    ctx.createMediaStreamSource(stream).connect(node);
+    const src = ctx.createMediaStreamSource(stream); src.connect(node);
+    // level meter: shows whether sound from the mic is reaching the page at all
+    const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); const buf = new Float32Array(an.fftSize);
+    const meter = setInterval(() => { if (!mic) { clearInterval(meter); return; } an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
+      diag.level = Math.max(0, 100 + 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9)); diag.loudest = Math.max(diag.loudest, diag.level); diag.engineNow = ctx.state; showDiag(); }, 300);
     mic = {stream, ctx, rec};
     started = performance.now(); probe.ready = true;
     $('state').textContent = 'Listening' + (probe.loadMs ? ' (ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s)' : '') + '. Tap again to stop.';
     btn.textContent = 'Stop listening'; btn.classList.add('on');
-    logLine('Started listening');
+    logLine('Started listening'); step('Listening');
   } catch (e) {
-    probe.errors.push(String(e));
+    probe.errors.push(String(e)); step('Stopped by: ' + (e && e.name || '') + ' ' + (e && e.message || e));
     if (stream) stream.getTracks().forEach(t => t.stop());
     const name = e && e.name;
     $('state').textContent = name === 'NotAllowedError' ? 'The microphone is blocked, so Ninja did not load. Allow it for this site and tap Start again.'
@@ -204,6 +235,12 @@ function stop() {
   logLine('Stopped listening');
 }
 $('go').addEventListener('click', () => { mic ? stop() : start(); });
+$('copy').addEventListener('click', async () => {
+  const report = 'NINJA TEST REPORT ' + new Date().toString() + '\n' + navigator.userAgent + '\n' + $('state').textContent + '\n'
+    + $('diag').textContent + '\nTicks: ' + (probe.ticks.join(', ') || 'none') + '\nLog:\n' + $('log').textContent;
+  try { await navigator.clipboard.writeText(report); $('copied').textContent = 'Copied. Paste it into the chat.'; }
+  catch (e) { $('copied').textContent = 'Could not copy. Please send a screenshot instead.'; }
+});
 showSong();
 }
 </script>
