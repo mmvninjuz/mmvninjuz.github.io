@@ -187,7 +187,7 @@ async function start() {
       step('Getting Ninja ready');
       const t0 = performance.now();
       const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
-      try { model = await loadModel(new URL('model.tar.gz', location.href).href); } finally { clearInterval(tick); }
+      try { model = await loadModel(new URL('model-v2.tar.gz', location.href).href); } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0);
       step('Ninja ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s');
     }
