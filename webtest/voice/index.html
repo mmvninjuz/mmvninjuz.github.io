@@ -32,7 +32,7 @@ li.ok i::after{content:"✓"}
 </head>
 <body>
 <h1>Ninja voice test</h1>
-<p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. The first time, it downloads about 47 MB.</p>
+<p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. Then Ninja gets ready (about 47 MB the first time).</p>
 <button id="go" type="button">Start</button>
 <p id="state">Not listening yet.</p>
 <div class="phone" aria-live="polite">
@@ -157,14 +157,17 @@ function loadModel(url) {
 }
 async function start() {
   const btn = $('go'); btn.disabled = true;
+  let stream = null;
   try {
+    // Ask for the microphone first. Ninja's listening files load only after the visitor allows it.
+    $('state').textContent = 'Allow the microphone to start Ninja.';
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false});
     if (!model) {
       const t0 = performance.now();
       const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
       try { model = await loadModel(new URL('model.tar.gz', location.href).href); } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0);
     }
-    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false});
     const ctx = new AudioContext();
     const channel = new MessageChannel();
     model.registerPort(channel.port1);
@@ -184,7 +187,12 @@ async function start() {
     logLine('Started listening');
   } catch (e) {
     probe.errors.push(String(e));
-    $('state').textContent = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site and tap Start again.' : 'Ninja could not get ready (' + (e && e.message || e) + '). Check your connection and tap Start again.';
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    const name = e && e.name;
+    $('state').textContent = name === 'NotAllowedError' ? 'The microphone is blocked, so Ninja did not load. Allow it for this site and tap Start again.'
+      : name === 'NotFoundError' ? 'No microphone was found, so Ninja did not load.'
+      : !stream ? 'The microphone did not start, so Ninja did not load. Tap Start to try again.'
+      : 'Ninja could not get ready (' + (e && e.message || e) + '). Check your connection and tap Start again.';
   }
   btn.disabled = false;
 }
