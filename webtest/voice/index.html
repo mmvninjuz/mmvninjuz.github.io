@@ -156,7 +156,7 @@ function onHeard(result) {
   if (!best) logLine('Heard “' + text + '” (not a command)');
   probe.heard.push({t: Math.round(performance.now() - started), text, words: words.map(x => [x.word, Math.round(x.conf * 100) / 100])});
   if (!best) return;
-  if (best.sure < SURE) { logLine('Ignored “' + text + '” (not sure it was you)'); return; }
+  if (best.sure < SURE) { logLine('Ignored “' + text + '” (not sure it was you: ninja ' + Math.round(best.sure * 100) + '%)'); return; }
   const c = COMMANDS[best.phrase];
   const did = act(c);
   $('heard').textContent = '“' + best.phrase.replace(/^ninja/, 'Ninja') + '”'; $('did').textContent = did; showSong();
