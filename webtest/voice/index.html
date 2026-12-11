@@ -34,7 +34,7 @@ li.ok i::after{content:"✓"}
 </head>
 <body>
 <h1>Ninja voice test</h1>
-<p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. Then Ninja gets ready (about 47 MB the first time).</p>
+<p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. Then Ninja gets ready (about 30 MB the first time).</p>
 <button id="go" type="button">Start</button>
 <p id="state">Not listening yet.</p>
 <div class="phone" aria-live="polite">
@@ -181,7 +181,7 @@ async function start() {
   try {
     // Ask for the microphone first. Ninja's listening files load only after the visitor allows it.
     step('Start tapped'); $('state').textContent = 'Allow the microphone to start Ninja.';
-    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false});
+    stream = await navigator.mediaDevices.getUserMedia(MIC);
     step('Microphone allowed');
     if (!model) {
       step('Getting Ninja ready');
@@ -207,11 +207,13 @@ async function start() {
     node.port.postMessage({action: 'init', recognizerId: rec.id}, [channel.port2]);
     node.connect(ctx.destination);
     const src = ctx.createMediaStreamSource(stream); src.connect(node);
+    watchTrack(stream);
+    step('Mic: ' + micName(stream));
     // level meter: shows whether sound from the mic is reaching the page at all
     const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); const buf = new Float32Array(an.fftSize);
     const meter = setInterval(() => { if (!mic) { clearInterval(meter); return; } an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
       diag.level = Math.max(0, 100 + 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9)); diag.loudest = Math.max(diag.loudest, diag.level); diag.engineNow = ctx.state; showDiag(); }, 300);
-    mic = {stream, ctx, rec};
+    mic = {stream, ctx, rec, src, node, an, switching: false, again: false};
     started = performance.now(); probe.ready = true;
     $('state').textContent = 'Listening' + (probe.loadMs ? ' (ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s)' : '') + '. Tap again to stop.';
     btn.textContent = 'Stop listening'; btn.classList.add('on');
@@ -227,6 +229,29 @@ async function start() {
   }
   btn.disabled = false;
 }
+const MIC = {audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false};
+const micName = s => { const tr = s.getAudioTracks()[0]; return (tr && tr.label) || 'unnamed'; };
+function watchTrack(s) { const tr = s.getAudioTracks()[0]; if (tr) tr.addEventListener('ended', () => { if (mic && mic.stream === s) switchMic('the mic stopped'); }); }
+// When earbuds or another mic are connected or removed, start listening on the phone's current mic. No refresh needed.
+async function switchMic(why) {
+  if (!mic) return;
+  if (mic.switching) { mic.again = true; return; }
+  const m = mic; m.switching = true;
+  do {
+    m.again = false;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia(MIC);
+      if (mic !== m) { s.getTracks().forEach(x => x.stop()); return; }
+      const newSrc = m.ctx.createMediaStreamSource(s);
+      newSrc.connect(m.node); newSrc.connect(m.an);
+      m.src.disconnect(); m.stream.getTracks().forEach(x => x.stop());
+      m.src = newSrc; m.stream = s; watchTrack(s);
+      step('Mic changed (' + why + '), now using: ' + micName(s)); logLine('Switched to the new mic');
+    } catch (e) { step('Mic change failed: ' + (e && e.name || e)); }
+  } while (m.again && mic === m);
+  m.switching = false;
+}
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => switchMic('a mic was added or removed'));
 function stop() {
   if (!mic) return;
   mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); try { mic.rec.remove(); } catch (e) {}
