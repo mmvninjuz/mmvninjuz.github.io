@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ninja voice-control apps</title>
-<meta name="claude:search" content="Home page for the Ninja voice-control apps for Android phones: Ninja for music and Ninja Video. A dark, futuristic page with a glowing yellow N logo, a try-it demo where you say or tap a command and a phone shows the result, benefits, a one cent a day price band and coming-soon store buttons.">
+<meta name="claude:search" content="Home page for the Ninja voice-control apps for Android phones: Ninja for music and Ninja Video. A dark, futuristic page with a glowing yellow N logo, a try-it demo where you say or tap a command, a demo song plays and pauses, and a phone shows the result, benefits, a one cent a day price band and coming-soon store buttons.">
 <meta name="description" content="Ninja voice-control apps for Android. Say “Ninja”, then say what you want. Music from your own phone and the fastest video recording in your universe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,6 +120,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 .glyph.rec{background:#d93636;border-color:#ff8a8a;color:#fff;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(217,54,54,.25)}}
 .status{font-size:17px;color:var(--soft)}
+.np{position:absolute;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--soft)}
+.np .bar{height:4px;border-radius:2px;background:#3a3d45;overflow:hidden}.np i{display:block;height:100%;width:0;background:var(--y)}
 .listen{display:flex;align-items:flex-end;gap:4px;height:26px}
 .listen i{width:5px;border-radius:3px;background:var(--y);height:6px}
 .screen.on .listen i{animation:bar 1s ease-in-out infinite}
@@ -134,13 +136,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 <p class="note" id="micnote" hidden>The mic uses your browser’s own speech service (in Chrome, that’s Google) to turn what you say into words. This website doesn’t keep any of it.</p></div>
 <p class="note" id="orTap" style="margin:4px 0 2px">Or tap one:</p>
 <div id="cmds" role="group" aria-label="Example commands"></div>
-<p class="note">Example only. The real apps listen for your voice.</p>
+<p class="note">Example only. The real apps listen for your voice. Demo song: “Let It Go”, our own song.</p>
 </div>
 <div class="phone" aria-hidden="false">
 <div class="screen" id="screen">
 <div class="listen" aria-hidden="true"><i style="animation-delay:-.1s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.2s"></i></div>
 <div class="heard" id="heard">Say “Ninja”…</div>
 <div class="result" aria-live="polite"><div class="glyph" id="glyph">N</div><div class="status" id="status">Listening</div></div>
+<div class="np" id="np" hidden><span>♪ “Let It Go” · demo song</span><div class="bar"><i id="prog"></i></div></div>
+<audio id="song" src="ninja-demo-song.mp3" preload="none"></audio>
 </div>
 </div>
 </div>
@@ -292,54 +296,76 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 <script>
 {
 const CMDS=[
- {say:"Ninja play Fleetwood Mac",app:"Ninja",glyph:"▶",status:"Playing Fleetwood Mac from your phone"},
- {say:"Ninja pause",app:"Ninja",glyph:"❚❚",status:"Paused"},
- {say:"Ninja volume up",app:"Ninja",glyph:"+",status:"Volume up"},
- {say:"Ninja record",app:"Ninja Video",glyph:"REC",status:"Recording",rec:true},
- {say:"Ninja play my last video",app:"Ninja Video",glyph:"▶",status:"Playing the video you just recorded"},
- {say:"Ninja slower",app:"Ninja Video",glyph:"½×",status:"Playing slower"}
+ {say:"Ninja play Let It Go",app:"Ninja",act:"play"},
+ {say:"Ninja pause",app:"Ninja",act:"pause"},
+ {say:"Ninja resume",app:"Ninja",act:"resume"},
+ {say:"Ninja volume up",app:"Ninja",act:"up"},
+ {say:"Ninja volume down",app:"Ninja",act:"down"},
+ {say:"Ninja stop",app:"Ninja",act:"stop"},
+ {say:"Ninja record",app:"Ninja Video",glyph:"REC",status:"Recording",rec:true}
 ];
-const list=document.getElementById('cmds'),heard=document.getElementById('heard'),glyph=document.getElementById('glyph'),status=document.getElementById('status'),screen=document.getElementById('screen');
-let timer=null;
-const btns=CMDS.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cmd';b.setAttribute('aria-pressed','false');const t=document.createElement('span');t.textContent='“'+c.say+'”';const s=document.createElement('small');s.textContent=c.app;b.append(t,s);b.addEventListener('click',()=>run(i));list.append(b);return b;});
-function show(c,said,hint){
+const EXTRA={last:{glyph:"▶",status:"Playing the video you just recorded"},slower:{glyph:"½×",status:"Playing slower"},faster:{glyph:"2×",status:"Playing faster"}};
+const $=id=>document.getElementById(id);
+const list=$('cmds'),heard=$('heard'),glyph=$('glyph'),status=$('status'),screen=$('screen'),song=$('song'),np=$('np'),prog=$('prog');
+let timer=null,vol=0.8;song.volume=vol;
+const pct=()=>Math.round(vol*100)+'%';
+function act(c,said){
+ // does what the command asks to the demo song, and returns what the phone shows
+ const playing=!song.paused;
+ switch(c.act){
+  case 'play':song.currentTime=0;song.volume=vol;song.play().catch(()=>{});return {glyph:'▶',status:c.other?'This demo has one song, so here’s “Let It Go”':'Playing “Let It Go”'};
+  case 'pause':if(!playing)return {glyph:'N',status:'Nothing is playing. Say “Ninja play Let It Go”.'};song.pause();return {glyph:'❚❚',status:'Paused'};
+  case 'resume':if(playing)return {glyph:'▶',status:'Already playing'};if(song.currentTime>0&&!song.ended){song.volume=vol;song.play().catch(()=>{});return {glyph:'▶',status:'Playing again'};}return {glyph:'N',status:'Nothing to resume. Say “Ninja play Let It Go”.'};
+  case 'up':vol=Math.min(1,vol+0.2);song.volume=vol;return {glyph:'+',status:'Volume up ('+pct()+')'};
+  case 'down':vol=Math.max(0.2,vol-0.2);song.volume=vol;return {glyph:'−',status:'Volume down ('+pct()+')'};
+  case 'stop':song.pause();song.currentTime=0;return {glyph:'■',status:'Stopped'};
+ }
+ return c;
+}
+function show(r,said,hint){
  clearInterval(timer);screen.classList.remove('on');heard.textContent=said;
- glyph.textContent=c.glyph;glyph.className=c.rec?'glyph rec':'glyph';status.textContent=c.status+(hint?' '+hint:'');
+ glyph.textContent=r.glyph;glyph.className=r.rec?'glyph rec':'glyph';status.textContent=r.status+(hint?' '+hint:'');
 }
 function bringPhone(){const r=screen.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)screen.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
+const btns=CMDS.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cmd';b.setAttribute('aria-pressed','false');const t=document.createElement('span');t.textContent='“'+c.say+'”';const s=document.createElement('small');s.textContent=c.app;b.append(t,s);b.addEventListener('click',()=>run(i));list.append(b);return b;});
 function run(i){
  const c=CMDS[i];btns.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ const r=act(c,c.say); // the song reacts on the tap itself, so the browser allows the sound
  clearInterval(timer);screen.classList.add('on');heard.textContent='';glyph.className='glyph';glyph.textContent='…';status.textContent='Listening';
  let n=0;const words=c.say;bringPhone();
- timer=setInterval(()=>{n++;heard.textContent=words.slice(0,n);if(n>=words.length){clearInterval(timer);setTimeout(()=>show(c,words),250);}},45);
+ timer=setInterval(()=>{n++;heard.textContent=words.slice(0,n);if(n>=words.length){clearInterval(timer);setTimeout(()=>show(r,words),250);}},45);
 }
+song.addEventListener('timeupdate',()=>{np.hidden=!(song.currentTime>0);prog.style.width=(song.duration?100*song.currentTime/song.duration:0)+'%';});
+song.addEventListener('ended',()=>{glyph.className='glyph';glyph.textContent='N';status.textContent='Song finished';np.hidden=true;song.currentTime=0;});
 function match(text){
  const s=' '+String(text).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
- if(/ record| recording /.test(s))return CMDS[3];
- if(/ last video /.test(s))return CMDS[4];
- if(/ slower | slow down | slow mo/.test(s))return CMDS[5];
- if(/ faster | speed up /.test(s))return {glyph:'2×',status:'Playing faster'};
- if(/ volume up | louder | turn it up /.test(s))return CMDS[2];
- if(/ volume down | quieter | turn it down /.test(s))return {glyph:'−',status:'Volume down'};
+ if(/ record| recording /.test(s))return CMDS[6];
+ if(/ last video /.test(s))return EXTRA.last;
+ if(/ slower | slow down | slow mo/.test(s))return EXTRA.slower;
+ if(/ faster | speed up /.test(s))return EXTRA.faster;
+ if(/ volume up | louder | turn it up /.test(s))return CMDS[3];
+ if(/ volume down | quieter | turn it down /.test(s))return CMDS[4];
  if(/ pause /.test(s))return CMDS[1];
- if(/ resume /.test(s))return {glyph:'▶',status:'Playing again'};
- if(/ stop /.test(s))return {glyph:'■',status:'Stopped'};
- const m=s.match(/ play (.+) $/);
- if(m&&m[1].trim())return {glyph:'▶',status:'Playing '+m[1].trim().replace(/\b\w/g,x=>x.toUpperCase())+' from your phone'};
+ if(/ resume | continue /.test(s))return CMDS[2];
+ if(/ stop /.test(s))return CMDS[5];
+ if(/ play let it go | let it go /.test(s))return CMDS[0];
+ if(/ play .+/.test(s))return {act:'play',other:true};
  return null;
 }
-window.ninjaDemo={match};
+window.ninjaDemo={match,act};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const mic=document.getElementById('mic'),miclabel=document.getElementById('miclabel');
+const mic=$('mic'),miclabel=$('miclabel');
 if(SR&&window.isSecureContext){
- mic.hidden=false;document.getElementById('micnote').hidden=false;
- let rec=null;
- const idle=()=>{mic.classList.remove('on');miclabel.textContent='Tap and say a command';rec=null;};
+ mic.hidden=false;$('micnote').hidden=false;
+ let rec=null,ducked=false;
+ const unduck=()=>{if(ducked){song.volume=vol;ducked=false;}};
+ const idle=()=>{mic.classList.remove('on');miclabel.textContent='Tap and say a command';rec=null;unduck();};
  mic.addEventListener('click',()=>{
   if(rec){rec.stop();return;}
   try{rec=new SR();}catch(e){status.textContent='Your browser can’t listen here. Tap a command instead.';return;}
   rec.lang='en-AU';rec.interimResults=true;rec.maxAlternatives=1;
   let done=false;
+  if(!song.paused){song.volume=Math.max(0.05,vol*0.2);ducked=true;} // music down while listening
   btns.forEach(b=>b.setAttribute('aria-pressed','false'));
   clearInterval(timer);bringPhone();screen.classList.add('on');heard.textContent='Say “Ninja”…';glyph.className='glyph';glyph.textContent='N';status.textContent='Listening';
   mic.classList.add('on');miclabel.textContent='Listening… tap to stop';
@@ -347,17 +373,17 @@ if(SR&&window.isSecureContext){
    let txt='';for(let k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
    heard.textContent=txt;
    if(e.results[e.results.length-1].isFinal){
-    done=true;const c=match(txt);
-    if(c)show(c,txt,/ninja/i.test(txt)?'':'(Tip: start with “Ninja”.)');
-    else show({glyph:'?',status:'Try “Ninja pause” or “Ninja record”.'},txt);
+    done=true;unduck();const c=match(txt);
+    if(c)show(act(c,txt),txt,/ninja/i.test(txt)?'':'(Tip: start with “Ninja”.)');
+    else show({glyph:'?',status:'Try “Ninja pause” or “Ninja play Let It Go”.'},txt);
    }
   };
-  rec.onerror=e=>{done=true;screen.classList.remove('on');glyph.className='glyph';glyph.textContent='!';
+  rec.onerror=e=>{done=true;unduck();screen.classList.remove('on');glyph.className='glyph';glyph.textContent='!';
    status.textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'The mic isn’t allowed here. Allow it for this site, or tap a command.':e.error==='no-speech'?'Didn’t hear anything. Tap the mic and try again.':'The mic didn’t work just now. Tap a command instead.';};
   rec.onend=()=>{if(!done){screen.classList.remove('on');glyph.textContent='N';status.textContent='Didn’t catch that. Tap the mic and try again.';}idle();};
   try{rec.start();}catch(e){idle();status.textContent='The mic didn’t start. Tap a command instead.';}
  });
-}else{document.getElementById('orTap').textContent='Tap one:';}
+}else{$('orTap').textContent='Tap one:';}
 }
 </script>
 </body>
