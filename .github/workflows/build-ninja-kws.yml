@@ -66,7 +66,7 @@ jobs:
       - name: Turn the demo's phrases into the model's tokens
         run: |
           set -e
-          pip install --quiet sherpa-onnx sentencepiece
+          pip install --quiet sherpa-onnx sentencepiece pypinyin
           cat > phrases.txt <<'EOF'
           NINJA PLAY LET IT GO @ninja play let it go
           NINJA PLAY NUT @ninja play nut
