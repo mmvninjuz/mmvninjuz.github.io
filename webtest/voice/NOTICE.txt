@@ -8,3 +8,4 @@ model-v2.tar.gz: vosk-model-small-en-us-0.15 by Alpha Cephei, https://alphacephe
   language model, is replaced by a one-state file holding only the word numbers of the demo's words, because
   with a fixed phrase list the recogniser builds its own small grammar. All other model files are unchanged.
 songs/nut.mp3 and songs/eric-in-bangkok.mp3: Puna Pty Ltd demo songs (80-second clips). Let It Go is the site's own ../../ninja-demo-song.mp3.
+ninja-how-it-works.mp4: Puna Pty Ltd placeholder clip (silent, 16 s) shown while Ninja gets ready; to be replaced by the owner's own clip.

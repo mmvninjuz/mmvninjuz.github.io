@@ -29,6 +29,7 @@ li.ok i::after{content:"✓"}
 #log{font:13px ui-monospace,monospace;white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;color:var(--dim);max-height:220px;overflow:auto}
 .note{color:var(--dim);font-size:14px}
 .diag{font:13px ui-monospace,monospace;white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px;color:var(--txt)}
+.clipbox{text-align:center;margin:12px 0}.clipbox video{width:100%;max-width:360px;border-radius:18px;display:block;margin:0 auto 6px}
 .copy{border:0;border-radius:999px;padding:10px 18px;margin:8px 0 0;background:#383b43;color:var(--txt);font:600 15px system-ui,sans-serif}
 </style>
 </head>
@@ -37,6 +38,10 @@ li.ok i::after{content:"✓"}
 <p class="step"><b>1.</b> Set your phone volume to about halfway. Tap <b>Start</b> and allow the microphone. Then Ninja gets ready (about 30 MB the first time).</p>
 <button id="go" type="button">Start</button>
 <p id="state">Not listening yet.</p>
+<div id="clipbox" class="clipbox" hidden>
+<video id="clip" src="ninja-how-it-works.mp4" muted playsinline preload="none"></video>
+<button id="skip" type="button" class="copy">Skip</button>
+</div>
 <div class="phone" aria-live="polite">
 <div id="heard">Say “Ninja play Let It Go”</div>
 <div id="did">N</div>
@@ -187,6 +192,18 @@ async function removeSavedFiles() {
     }
   } catch (e) { step('Could not check for saved files: ' + (e && e.name || e)); }
 }
+// The short how-it-works clip covers the wait while Ninja's files load. It is silent, and Ninja only starts
+// listening after the clip is put away, so nothing in it can set Ninja off.
+function showClip() {
+  const v = $('clip'); $('clipbox').hidden = false; v.currentTime = 0;
+  v.play().then(() => step('Clip playing')).catch(e => step('Clip did not play: ' + (e && e.name || e)));
+}
+function hideClip(why) {
+  const box = $('clipbox'); if (box.hidden) return;
+  $('clip').pause(); box.hidden = true; step('Clip put away (' + why + ')');
+}
+$('skip').addEventListener('click', () => hideClip('skipped'));
+$('clip').addEventListener('ended', () => hideClip('finished'));
 async function start() {
   const btn = $('go'); btn.disabled = true;
   let stream = null;
@@ -197,12 +214,14 @@ async function start() {
     step('Microphone allowed');
     if (!model) {
       await removeSavedFiles();
+      showClip();
       step('Getting Ninja ready');
       const t0 = performance.now();
       const tick = setInterval(() => { $('state').textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
       try { model = await loadModel(new URL('model-v2.tar.gz', location.href).href); } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0);
       step('Ninja ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s');
+      hideClip('Ninja ready');
     }
     const ctx = new AudioContext();
     diag.engineAtStart = ctx.state; diag.rate = ctx.sampleRate; step('Audio engine ' + ctx.state);
@@ -232,7 +251,7 @@ async function start() {
     btn.textContent = 'Stop listening'; btn.classList.add('on');
     logLine('Started listening'); step('Listening');
   } catch (e) {
-    probe.errors.push(String(e)); step('Stopped by: ' + (e && e.name || '') + ' ' + (e && e.message || e));
+    hideClip('stopped'); probe.errors.push(String(e)); step('Stopped by: ' + (e && e.name || '') + ' ' + (e && e.message || e));
     if (stream) stream.getTracks().forEach(t => t.stop());
     const name = e && e.name;
     $('state').textContent = name === 'NotAllowedError' ? 'The microphone is blocked, so Ninja did not load. Allow it for this site and tap Start again.'
