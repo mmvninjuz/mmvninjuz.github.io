@@ -1,0 +1,98 @@
+# Builds the small "keyword listener" for the ninjuz.com hands-free demo (sherpa-onnx keyword spotter, in the browser).
+# Runs only when started by hand (owner's "build"). Output: an artifact with the listener files and a size report.
+name: Build Ninja keyword listener
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SHERPA_COMMIT: 7fd561790ecf1a9f112e1e495ba87c200d3cd44f
+      EMSDK_VERSION: 4.0.23
+      MODEL: sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+    steps:
+      - name: Get sherpa-onnx (pinned)
+        run: |
+          git init so && cd so
+          git remote add origin https://github.com/k2-fsa/sherpa-onnx
+          git fetch --depth 1 origin "$SHERPA_COMMIT"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='%H %ci'
+
+      - name: Get the English keyword model
+        run: |
+          set -e
+          for url in \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/$MODEL.tar.bz2" \
+            "https://github.com/pkufool/keyword-spotting-models/releases/download/v0.1/$MODEL.tar.bz2"; do
+            if curl -fsSL -o model.tar.bz2 "$url"; then echo "from $url"; break; fi
+          done
+          test -s model.tar.bz2
+          tar xjf model.tar.bz2
+          ls -l "$MODEL"
+
+      - name: Put the model in the build (smaller int8 encoder and joiner where present)
+        run: |
+          set -e
+          A=so/wasm/kws/assets; M="$MODEL"; B=epoch-12-avg-2-chunk-16-left-64
+          for part in encoder joiner; do
+            if [ -f "$M/$part-$B.int8.onnx" ]; then cp "$M/$part-$B.int8.onnx" "$A/$part-$B.onnx"; else cp "$M/$part-$B.onnx" "$A/$part-$B.onnx"; fi
+          done
+          cp "$M/decoder-$B.onnx" "$A/" && cp "$M/tokens.txt" "$A/"
+          ls -l "$A"
+
+      - name: Lower the starting memory (512 MB is too much for budget phones; it still grows when needed)
+        run: |
+          sed -i 's/-s INITIAL_MEMORY=512MB/-s INITIAL_MEMORY=64MB/' so/wasm/kws/CMakeLists.txt
+          grep -n "INITIAL_MEMORY" so/wasm/kws/CMakeLists.txt
+
+      - name: Install Emscripten
+        run: |
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git
+          cd emsdk && ./emsdk install "$EMSDK_VERSION" && ./emsdk activate "$EMSDK_VERSION"
+
+      - name: Build the keyword listener for browsers
+        run: |
+          source emsdk/emsdk_env.sh
+          cd so && ./build-wasm-simd-kws.sh
+          ls -l build-wasm-simd-kws/install/bin/wasm
+
+      - name: Turn the demo's phrases into the model's tokens
+        run: |
+          set -e
+          pip install --quiet sherpa-onnx sentencepiece
+          cat > phrases.txt <<'EOF'
+          NINJA PLAY LET IT GO @ninja play let it go
+          NINJA PLAY NUT @ninja play nut
+          NINJA PLAY ERIC IN BANGKOK @ninja play eric in bangkok
+          NINJA PLAY ERIC @ninja play eric
+          NINJA PAUSE @ninja pause
+          NINJA RESUME @ninja resume
+          NINJA NEXT @ninja next
+          NINJA PREVIOUS @ninja previous
+          NINJA LOUDER @ninja louder
+          NINJA SOFTER @ninja softer
+          NINJA VOLUME UP @ninja volume up
+          NINJA VOLUME DOWN @ninja volume down
+          NINJA STOP @ninja stop
+          EOF
+          sed -i 's/^ *//' phrases.txt
+          sherpa-onnx-cli text2token --tokens "$MODEL/tokens.txt" --tokens-type bpe --bpe-model "$MODEL/bpe.model" phrases.txt keywords.txt
+          cat keywords.txt
+
+      - name: Size report
+        run: |
+          mkdir -p out && cp so/build-wasm-simd-kws/install/bin/wasm/* out/ && cp keywords.txt phrases.txt out/
+          cd out && { echo "file bytes gzip-9-bytes"; for f in *; do echo "$f $(stat -c %s "$f") $(gzip -9 -c "$f" | wc -c)"; done; } | tee SIZES.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ninja-kws-wasm
+          path: out/
+          retention-days: 30
