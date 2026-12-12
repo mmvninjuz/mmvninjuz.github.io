@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -68,28 +68,36 @@ jobs:
           set -e
           pip install --quiet sherpa-onnx sentencepiece pypinyin
           cat > phrases.txt <<'EOF'
-          NINJA PLAY LET IT GO @ninja play let it go
-          NINJA PLAY NUT @ninja play nut
-          NINJA PLAY ERIC IN BANGKOK @ninja play eric in bangkok
-          NINJA PLAY ERIC @ninja play eric
-          NINJA PAUSE @ninja pause
-          NINJA RESUME @ninja resume
-          NINJA NEXT @ninja next
-          NINJA PREVIOUS @ninja previous
-          NINJA LOUDER @ninja louder
-          NINJA SOFTER @ninja softer
-          NINJA VOLUME UP @ninja volume up
-          NINJA VOLUME DOWN @ninja volume down
-          NINJA STOP @ninja stop
+          NINJA PLAY LET IT GO @ninja_play_let_it_go
+          NINJA PLAY NUT @ninja_play_nut
+          NINJA PLAY ERIC IN BANGKOK @ninja_play_eric_in_bangkok
+          NINJA PLAY ERIC @ninja_play_eric
+          NINJA PAUSE @ninja_pause
+          NINJA RESUME @ninja_resume
+          NINJA NEXT @ninja_next
+          NINJA PREVIOUS @ninja_previous
+          NINJA LOUDER @ninja_louder
+          NINJA SOFTER @ninja_softer
+          NINJA VOLUME UP @ninja_volume_up
+          NINJA VOLUME DOWN @ninja_volume_down
+          NINJA STOP @ninja_stop
           EOF
           sed -i 's/^ *//' phrases.txt
           sherpa-onnx-cli text2token --tokens "$MODEL/tokens.txt" --tokens-type bpe --bpe-model "$MODEL/bpe.model" phrases.txt keywords.txt
           cat keywords.txt
+          test "$(wc -l < keywords.txt)" -eq 13
 
       - name: Size report
         run: |
           mkdir -p out && cp so/build-wasm-simd-kws/install/bin/wasm/* out/ && cp keywords.txt phrases.txt out/
           cd out && { echo "file bytes gzip-9-bytes"; for f in *; do echo "$f $(stat -c %s "$f") $(gzip -9 -c "$f" | wc -c)"; done; } | tee SIZES.txt
+
+      - name: Save the files to the branch build/ninja-kws (not the live site), so they can be fetched with git
+        run: |
+          cd out
+          git init -q -b build/ninja-kws && git add -A
+          git -c user.name="kws build" -c user.email="noreply@github.com" commit -q -m "Ninja keyword listener build, run ${{ github.run_id }}, sherpa-onnx $SHERPA_COMMIT"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/build/ninja-kws
 
       - uses: actions/upload-artifact@v4
         with:
