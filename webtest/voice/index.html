@@ -39,7 +39,7 @@ li.ok i::after{content:"✓"}
 <button id="go" type="button">Start</button>
 <p id="state">Not listening yet.</p>
 <div id="clipbox" class="clipbox" hidden>
-<video id="clip" src="ninja-how-it-works.mp4" muted playsinline preload="none"></video>
+<video id="clip" src="ninja-how-it-works.mp4" muted playsinline loop preload="none"></video>
 <button id="skip" type="button" class="copy">Skip</button>
 </div>
 <div class="phone" aria-live="polite">
@@ -192,7 +192,7 @@ async function removeSavedFiles() {
     }
   } catch (e) { step('Could not check for saved files: ' + (e && e.name || e)); }
 }
-// The short how-it-works clip covers the wait while Ninja's files load. It is silent, and Ninja only starts
+// The short how-it-works clip covers the wait while Ninja's files load, repeating until Ninja is ready. It is silent, and Ninja only starts
 // listening after the clip is put away, so nothing in it can set Ninja off.
 function showClip() {
   const v = $('clip'); $('clipbox').hidden = false; v.currentTime = 0;
@@ -203,7 +203,6 @@ function hideClip(why) {
   $('clip').pause(); box.hidden = true; step('Clip put away (' + why + ')');
 }
 $('skip').addEventListener('click', () => hideClip('skipped'));
-$('clip').addEventListener('ended', () => hideClip('finished'));
 async function start() {
   const btn = $('go'); btn.disabled = true;
   let stream = null;
