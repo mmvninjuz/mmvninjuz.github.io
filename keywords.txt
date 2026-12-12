@@ -1,0 +1,13 @@
+▁ N IN J A ▁PLAY ▁LET ▁IT ▁GO @ninja_play_let_it_go
+▁ N IN J A ▁PLAY ▁ N U T @ninja_play_nut
+▁ N IN J A ▁PLAY ▁E RI C ▁IN ▁BA NG K O K @ninja_play_eric_in_bangkok
+▁ N IN J A ▁PLAY ▁E RI C @ninja_play_eric
+▁ N IN J A ▁PA U SE @ninja_pause
+▁ N IN J A ▁RE S U ME @ninja_resume
+▁ N IN J A ▁NEXT @ninja_next
+▁ N IN J A ▁PRE V IOUS @ninja_previous
+▁ N IN J A ▁LO U DER @ninja_louder
+▁ N IN J A ▁SO F TER @ninja_softer
+▁ N IN J A ▁ VO LU ME ▁UP @ninja_volume_up
+▁ N IN J A ▁ VO LU ME ▁DOWN @ninja_volume_down
+▁ N IN J A ▁ST O P @ninja_stop

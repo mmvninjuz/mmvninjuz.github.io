@@ -1,0 +1,9 @@
+file bytes gzip-9-bytes
+app.js 9053 2855
+index.html 962 499
+keywords.txt 605 270
+phrases.txt 415 223
+sherpa-onnx-kws.js 10175 2416
+sherpa-onnx-wasm-kws-main.data 6040518 4779419
+sherpa-onnx-wasm-kws-main.js 81802 22431
+sherpa-onnx-wasm-kws-main.wasm 13180585 3584645
