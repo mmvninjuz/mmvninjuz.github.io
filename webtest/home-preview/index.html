@@ -151,6 +151,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 <p class="note" id="micnote" hidden>Ninja listens inside your browser, and nothing you say leaves your phone. Its listening files (about 30 MB) load only after you allow the microphone, and they aren’t kept when you leave.</p></div>
 <p class="note" id="orTap" style="margin:4px 0 2px">Or tap one:</p>
 <div id="cmds" class="chips" role="group" aria-label="Example commands"></div>
+<p><button type="button" id="ninjareport" class="skip">Copy test report</button></p>
 <p class="note">Demo songs: “Let It Go”, “Nut” and “Eric in Bangkok”, our own songs.</p>
 </div>
 <div class="phone" aria-hidden="false">
@@ -346,7 +347,8 @@ const song = $('song'), screen = $('screen'), heard = $('heard'), glyph = $('gly
 const probe = window.ninjaDemo = {ready: false, loadMs: null, actions: [], heard: [], steps: [], errors: []};
 let cur = -1, vol = 2, model = null, mic = null, idle = null, typing = null;
 song.volume = VOLS[vol];
-const step = s => probe.steps.push(Math.round(performance.now()) + ' ' + s);
+let tap0 = 0;
+const step = s => probe.steps.push(((performance.now() - tap0) / 1000).toFixed(1) + ' s  ' + s);
 const nice = p => '“' + p.replace(/paws$/, 'pause').replace(/^ninja/, 'Ninja').replace(/let it go/, 'Let It Go').replace(/ nut$/, ' Nut').replace(/eric in bangkok$/, 'Eric in Bangkok') + '”';
 
 function showSong() {
@@ -419,8 +421,11 @@ const MIC = {audio: {echoCancellation: true, noiseSuppression: true, autoGainCon
 const micName = s => { const t = s.getAudioTracks()[0]; return (t && t.label) || 'unnamed'; };
 // Ninja's files are fetched fresh and not kept (no cache, no saved copy).
 async function freshScript(url) {
+  const t0 = performance.now();
   const r = await fetch(url, {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
-  return URL.createObjectURL(new Blob([await r.text()], {type: 'text/javascript'}));
+  const text = await r.text();
+  step('fetched ' + url.split('/').pop() + ' (' + Math.round(text.length / 1024) + ' KB) in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s');
+  return URL.createObjectURL(new Blob([text], {type: 'text/javascript'}));
 }
 function loadVosk() {
   if (window.Vosk) return Promise.resolve();
@@ -447,7 +452,7 @@ $('skip').addEventListener('click', () => hideClip('skipped'));
 
 const btn = $('mic'), label = $('miclabel'), state = $('micstate');
 async function start() {
-  btn.disabled = true; let stream = null;
+  btn.disabled = true; let stream = null; tap0 = performance.now(); step('Try it tapped');
   try {
     state.textContent = 'Allow the microphone to start Ninja.';
     stream = await navigator.mediaDevices.getUserMedia(MIC); step('mic allowed');
@@ -455,7 +460,11 @@ async function start() {
       await removeSavedFiles(); showClip();
       const t0 = performance.now();
       const tick = setInterval(() => { state.textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
-      try { await loadVosk(); model = await loadModel(new URL('/demo/model-v2.tar.gz', location.href).href); } finally { clearInterval(tick); }
+      try {
+        await loadVosk(); const t1 = performance.now();
+        model = await loadModel(new URL('/demo/model-v2.tar.gz', location.href).href);
+        step('speech files (27.5 MB) downloaded and unpacked in ' + ((performance.now() - t1) / 1000).toFixed(1) + ' s');
+      } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0); hideClip('Ninja ready');
     }
     const ctx = new AudioContext();
@@ -524,6 +533,18 @@ if (canListen) {
   btn.addEventListener('click', () => { mic ? stop() : start(); });
   navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', switchMic);
 } else { $('orTap').textContent = 'Tap one:'; state.textContent = 'Hands-free needs an up-to-date browser. Tap the commands instead.'; }
+// Test report (only on pages that have the button, e.g. the preview)
+const rep = document.getElementById('ninjareport');
+if (rep) rep.addEventListener('click', async () => {
+  const c = navigator.connection || {};
+  const text = 'NINJA HOME PREVIEW REPORT ' + new Date().toString() + '\n' + navigator.userAgent + '\n'
+    + 'Connection: ' + (c.effectiveType || '?') + ', about ' + (c.downlink || '?') + ' Mbps\n'
+    + 'Line under Try it: ' + state.textContent + '\nSteps:\n  ' + probe.steps.join('\n  ')
+    + '\nHeard: ' + (probe.heard.join(' | ') || 'nothing') + '\nDone: ' + (probe.actions.map(a => a.did).join(' | ') || 'nothing')
+    + '\nErrors: ' + (probe.errors.join(' | ') || 'none');
+  try { await navigator.clipboard.writeText(text); rep.textContent = 'Copied. Paste it into the chat.'; }
+  catch (e) { rep.textContent = 'Could not copy. Please send a screenshot.'; }
+});
 }
 </script>
 </body>
