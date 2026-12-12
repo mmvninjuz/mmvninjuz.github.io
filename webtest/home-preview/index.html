@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREVIEW – Ninja voice-control apps</title>
+<meta name="claude:search" content="Home page for the Ninja voice-control apps for Android phones: Ninja for music and Ninja Video. A dark, futuristic page with a glowing yellow N logo, a hands-free try-it demo where you say or tap a command, three demo songs play, pause and skip, and a phone shows the result, benefits, a one cent a day price band and coming-soon store buttons.">
+<meta name="description" content="Ninja voice-control apps for Android. Say “Ninja”, then say what you want. Music from your own phone and the fastest video recording in your universe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: playful and bold, a ninja's mission console from the near future.
+   IDEA: the page behaves like a voice HUD: it listens, it answers, it records.
+   PICTURE: the glowing Ninja logo with its star turning, sound rings and a light grid floor; then a phone you can command.
+   COLOUR and TYPE: charcoal fields, Ninja yellow light, pale grey text; Chakra Petch headings, Inter body.
+   LAYOUT: full-screen hero, try-it console, benefit grid, Ninja Video band, yellow price band, the two apps, footer. */
+:root{color-scheme:dark;--bg:#1b1d22;--panel:#2e3138;--panel2:#262930;--line:#41454e;--ink:#eceeF1;--soft:#b9bdc6;--y:#f2cc1e;--ydim:#8a7414;--grey:#5c5e64}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--ink);text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,112px) 0}
+.kicker{color:var(--y);font-weight:600;font-size:15px;margin:0 0 10px}
+.h2{font-size:clamp(34px,5.4vw,56px);margin-bottom:28px}
+.lede{color:var(--soft);font-size:clamp(17px,2vw,20px);max-width:40rem;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<path id="star" d="M54.00,54.00 L41.39,44.82 L67.47,12.39 Q62.97,37.85 68.43,52.07 Z M54.00,54.00 L63.18,41.39 L95.61,67.47 Q70.15,62.97 55.93,68.43 Z M54.00,54.00 L66.61,63.18 L40.53,95.61 Q45.03,70.15 39.57,55.93 Z M54.00,54.00 L44.82,66.61 L12.39,40.53 Q37.85,45.03 52.07,39.57 Z"/>
+<path id="enn" d="M29.00,32.00 L41.00,32.00 L41.00,78.00 L29.00,78.00 Z M67.00,32.00 L79.00,32.00 L79.00,78.00 L67.00,78.00 Z M26.72,21.98 L41.00,32.00 L79.00,78.00 L81.28,88.02 L67.00,78.00 L29.00,32.00 Z"/>
+</defs>
+</svg>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(27,29,34,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(242,204,30,.18)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px "Chakra Petch",sans-serif;color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px}
+.top nav{display:flex;flex-wrap:wrap;gap:0 22px;font-size:16px}
+.top nav a{display:inline-block;padding:10px 0;text-decoration:none;color:var(--soft)}
+.top nav a:hover{color:var(--y)}
+</style>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="#top" aria-label="Ninjuz home"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="30" fill="#2e3138"/><use href="#star" fill="#5c5e64" transform="rotate(15 54 54) translate(54 54) scale(1.12) translate(-54 -54)"/><use href="#enn" fill="#f2cc1e"/></svg>Ninjuz</a>
+<nav aria-label="Site"><a href="#try">Try it</a><a href="#apps">The apps</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+</div>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;min-height:min(92vh,880px);display:flex;align-items:center;background:radial-gradient(ellipse at 70% 40%,#30333b 0%,var(--bg) 60%)}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:55%;background-image:linear-gradient(rgba(242,204,30,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(242,204,30,.22) 1px,transparent 1px);background-size:64px 64px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;animation:floor 6s linear infinite;mask-image:linear-gradient(to top,#000 10%,transparent 85%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
+@keyframes floor{to{background-position:0 64px}}
+.hero .wrap{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px;padding-top:40px;padding-bottom:64px;width:100%}
+.hero-text{flex:1 1 460px;display:flex;flex-direction:column;gap:22px;z-index:2}
+.hero h1{font-size:clamp(44px,8.2vw,92px);letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--y);text-shadow:0 0 28px rgba(242,204,30,.55)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.main{background:var(--y);color:#1b1d22;box-shadow:0 0 0 0 rgba(242,204,30,.5);animation:glow 2.6s ease-in-out infinite}
+.btn.ghost{border:1.5px solid var(--line);color:var(--ink)}
+@keyframes glow{50%{box-shadow:0 0 28px 4px rgba(242,204,30,.35)}}
+.orb{position:relative;flex:0 1 460px;aspect-ratio:1;max-width:min(460px,100%);margin:0 auto;display:grid;place-items:center}
+.ring{position:absolute;inset:18%;border:2px solid rgba(242,204,30,.55);border-radius:50%;animation:ring 3.6s ease-out infinite}
+.ring:nth-child(2){animation-delay:1.2s}.ring:nth-child(3){animation-delay:2.4s}
+@keyframes ring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.45);opacity:0}}
+.orb svg{position:relative;width:78%;height:78%;filter:drop-shadow(0 0 22px rgba(242,204,30,.45))}
+.spin{transform-origin:54px 54px;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mic{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:5px;height:38px}
+.mic i{width:6px;border-radius:3px;background:var(--y);animation:bar 1.1s ease-in-out infinite}
+@keyframes bar{0%,100%{height:8px}50%{height:36px}}
+</style>
+<section class="hero" id="top">
+<div class="floor" aria-hidden="true"></div>
+<div class="wrap">
+<div class="hero-text">
+<p class="kicker" style="margin:0">Voice control for Android</p>
+<h1>Say <em>“Ninja”.</em><br>Then say what you want.</h1>
+<p class="lede">Two apps that do what you say. Play the music on your phone, and catch the moment on video before it’s gone. No tapping, no fumbling.</p>
+<div class="cta"><a class="btn main" href="#apps">Coming soon to Google Play</a><a class="btn ghost" href="#try">See it work</a></div>
+</div>
+<div class="orb" aria-hidden="true">
+<div class="ring"></div><div class="ring"></div><div class="ring"></div>
+<svg viewBox="0 0 108 108"><g class="spin"><use href="#star" fill="#5c5e64" transform="rotate(15 54 54) translate(54 54) scale(1.12) translate(-54 -54)"/></g><use href="#enn" fill="#f2cc1e"/></svg>
+<div class="mic"><i style="animation-delay:-.2s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.9s"></i><i style="animation-delay:-.3s"></i></div>
+</div>
+</div>
+</section>
+
+<style>
+.try{background:var(--panel2);border-block:1px solid var(--line)}
+.try-grid{display:flex;flex-wrap:wrap;gap:40px 56px;align-items:center}
+.cmds{flex:1 1 420px;display:flex;flex-direction:column;gap:12px}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 18px Inter,sans-serif;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s}
+.cmd small{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.cmd:hover{border-color:var(--y);transform:translateX(4px)}
+.cmd[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 24px rgba(242,204,30,.2)}
+.note{color:var(--soft);font-size:14px;margin:6px 0 0}
+.microw{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.micbtn{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;min-height:64px;padding:0 26px 0 14px;border:0;border-radius:999px;background:var(--y);color:#1b1d22;font:700 19px Inter,sans-serif;cursor:pointer;box-shadow:0 0 26px rgba(242,204,30,.35)}
+.micbtn svg{width:36px;height:36px;padding:6px;border-radius:50%;background:#1b1d22;color:var(--y)}
+.micbtn.on{animation:glow 1s ease-in-out infinite;background:#fff}
+.phone{flex:0 1 330px;margin:0 auto;width:min(330px,100%);aspect-ratio:9/18;border-radius:44px;border:10px solid #0f1013;background:#0f1013;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1.5px #4a4e57}
+@media (max-width:900px){.phone{aspect-ratio:9/13;width:min(300px,100%)}}
+.screen{height:100%;border-radius:34px;background:linear-gradient(180deg,#2a2d34,#1d1f24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 22px;text-align:center;position:relative;overflow:hidden}
+.heard{min-height:3.2em;font:600 22px/1.3 "Chakra Petch",sans-serif;color:var(--ink)}
+.heard::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;background:var(--y);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.result{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:150px;justify-content:center}
+.glyph{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(242,204,30,.12);border:2px solid var(--y);color:var(--y);font:700 26px "Chakra Petch",sans-serif}
+.glyph.rec{background:#d93636;border-color:#ff8a8a;color:#fff;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(217,54,54,.25)}}
+.status{font-size:17px;color:var(--soft)}
+.np{position:absolute;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--soft)}
+.np .bar{height:4px;border-radius:2px;background:#3a3d45;overflow:hidden}.np i{display:block;height:100%;width:0;background:var(--y)}
+.listen{display:flex;align-items:flex-end;gap:4px;height:26px}
+.listen i{width:5px;border-radius:3px;background:var(--y);height:6px}
+.screen.on .listen i{animation:bar 1s ease-in-out infinite}
+.steps{margin:0 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;color:var(--ink)}
+.steps b{color:var(--y);font-weight:700}
+.chips{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}
+.chips .cmd{width:auto;min-height:44px;padding:8px 14px;font-size:15px;border-radius:999px}
+.chips .cmd:hover{transform:none}
+.np[hidden]{display:none}
+.clipbox{margin:4px 0 6px}.clipbox video{display:block;width:100%;max-width:320px;border-radius:18px;margin:0 0 6px}
+.skip{border:0;border-radius:999px;padding:8px 16px;background:var(--line);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+</style>
+<section class="try band" id="try">
+<div class="wrap try-grid">
+<div class="cmds">
+<p class="kicker">Try it</p>
+<h2 class="h2" style="margin-bottom:12px">Say it. Ninja does it. Hands-free.</h2>
+<ol class="steps">
+<li>Set your phone volume to about halfway. Best with your Bluetooth earbuds in.</li>
+<li>Tap <b>Try it</b> and allow the microphone.</li>
+<li>Say <b>“Ninja play Let It Go”</b>. Then try <b>“Ninja next”</b>, <b>“previous”</b>, <b>“pause”</b>, <b>“resume”</b>, <b>“louder”</b>, <b>“softer”</b> and <b>“stop”</b>. Always start with “Ninja”.</li>
+</ol>
+<div class="microw"><button type="button" class="micbtn" id="mic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span id="miclabel">Try it</span></button>
+<p class="note" id="micstate" aria-live="polite"></p>
+<div id="clipbox" class="clipbox" hidden><video id="clip" src="/demo/ninja-how-it-works.mp4" muted playsinline loop preload="auto"></video><button id="skip" type="button" class="skip">Skip</button></div>
+<p class="note" id="micnote" hidden>Ninja listens inside your browser, and nothing you say leaves your phone. Its listening files (about 30 MB) load only after you allow the microphone, and they aren’t kept when you leave.</p></div>
+<p class="note" id="orTap" style="margin:4px 0 2px">Or tap one:</p>
+<div id="cmds" class="chips" role="group" aria-label="Example commands"></div>
+<p class="note">Demo songs: “Let It Go”, “Nut” and “Eric in Bangkok”, our own songs.</p>
+</div>
+<div class="phone" aria-hidden="false">
+<div class="screen" id="screen">
+<div class="listen" aria-hidden="true"><i style="animation-delay:-.1s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.2s"></i></div>
+<div class="heard" id="heard">Say “Ninja”…</div>
+<div class="result" aria-live="polite"><div class="glyph" id="glyph">N</div><div class="status" id="status">Tap Try it</div></div>
+<div class="np" id="np" hidden><span id="nptitle"></span><div class="bar"><i id="prog"></i></div></div>
+<audio id="song" preload="none"></audio>
+</div>
+</div>
+</div>
+</section>
+
+<style>
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{position:relative;padding:28px;border-radius:22px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--ydim)}
+.card.big{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;background:linear-gradient(120deg,#33363e,#25282e);border-color:var(--ydim)}
+.card .ic{width:44px;height:44px;margin-bottom:14px;color:var(--y)}
+.card h3{font-size:clamp(24px,3vw,30px);margin-bottom:10px}
+.card p{margin:0;color:var(--soft)}
+.card.big h3{font-size:clamp(30px,4.6vw,48px)}
+.punch{color:var(--y)!important;font-weight:600;font-size:19px;margin-top:12px!important}
+.say{display:flex;flex-direction:column;gap:10px;flex:0 1 300px}
+.say span{padding:14px 20px;border-radius:20px 20px 20px 6px;background:var(--y);color:#1b1d22;font-weight:600;font-size:19px;align-self:flex-start}
+.say span+span{border-radius:20px 20px 6px 20px;background:transparent;border:1.5px dashed var(--y);color:var(--ink);align-self:flex-end;font-weight:500}
+</style>
+<section class="band" id="why">
+<div class="wrap">
+<p class="kicker">Why Ninja</p>
+<h2 class="h2">No more friction fumble.</h2>
+<div class="bento">
+<article class="card big">
+<div style="flex:1 1 380px">
+<h3>Play your own songs by voice.</h3>
+<p>Say a song or an artist and Ninja finds it in the music already on your phone. No streaming subscription needed.</p>
+<p class="punch">Try getting any AI to do that.</p>
+</div>
+<div class="say" aria-hidden="true"><span>“Ninja play…”</span><span>your song or artist</span></div>
+</article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3 13a2 2 0 0 1 3.4-2L7 12"/></svg><h3>Hands full? Mouth free.</h3><p>Skip, pause or turn it up without putting anything down.</p></article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 7.5 6H5M15 9l-3 8"/></svg><h3>Hands on the bars.</h3><p>Change the song or the volume by voice instead of wobbling around for your phone.</p></article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.5 15.5l5.3-2.3M19.5 15.5l-5.3-2.3"/></svg><h3>Hands on the wheel.</h3><p>Control your music by voice. No screen tapping, no fumbling.</p></article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg><h3>No more Bluetooth buttons.</h3><p>Forget tiny buttons you press three times to get the wrong thing. Say Ninja, then what you want.</p></article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Phone in your pocket.</h3><p>Ninja keeps listening until you close it, so your phone can stay put.</p></article>
+<article class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><h3>Stream it by voice.</h3><p>Ninja Video controls streaming video by voice, and changes the speed on video websites.</p></article>
+</div>
+</div>
+</section>
+
+<style>
+.vid{background:#121317;border-block:1px solid #2b2e35;position:relative;overflow:hidden}
+.vid::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);pointer-events:none}
+.race{display:grid;gap:18px;margin:8px 0 40px;padding:26px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.lane{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px 16px;align-items:center}
+.lane b{font:600 15px Inter,sans-serif;color:var(--soft)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.steps span{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap}
+.slow span{animation:step 6s infinite}
+.slow span:nth-child(2){animation-delay:1.2s}.slow span:nth-child(3){animation-delay:2.4s}
+.slow span:nth-child(4){animation-name:gone;animation-delay:3.6s}
+@keyframes step{0%,15%{border-color:var(--line);color:var(--soft)}20%,90%{border-color:var(--ink);color:var(--ink)}100%{border-color:var(--line);color:var(--soft)}}
+@keyframes gone{0%,15%{opacity:.25}20%,90%{opacity:1;background:#3a3d45;color:var(--ink)}100%{opacity:.25}}
+.fast span{border-color:var(--y);color:var(--y)}
+.fast span:last-child{background:#d93636;border-color:#d93636;color:#fff;animation:rec 6s infinite}
+@keyframes rec{0%,4%{opacity:.25}6%,92%{opacity:1}100%{opacity:.25}}
+@media (max-width:600px){.lane{grid-template-columns:1fr}.race{padding:20px}}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.who .card{background:#1f2127}
+.who .card p.tag{color:var(--y);font-size:14px;font-weight:600;margin:0 0 8px}
+</style>
+<section class="vid band" id="video">
+<div class="wrap" style="position:relative">
+<p class="kicker">Ninja Video</p>
+<h2 class="h2" style="margin-bottom:14px">Never miss the moment.</h2>
+<p class="lede" style="margin-bottom:28px">The fastest video recording in the universe. Well, your universe. Say the word and it starts recording, even from a locked phone.</p>
+<div class="race" aria-label="The slow way takes four steps and the moment is gone. The Ninja way: say the word and it is recording.">
+<div class="lane slow"><b>The slow way</b><div class="steps"><span>Unlock</span><span>Find the camera</span><span>Tap record</span><span>Moment gone</span></div></div>
+<div class="lane fast"><b>The Ninja way</b><div class="steps"><span>Say the word</span><span>● Recording</span></div></div>
+</div>
+<div class="who">
+<article class="card"><p class="tag">Mums and grandmas</p><h3>Don’t miss the magic.</h3><p>First steps. First words. The face they make when the cake arrives. Say the word and Ninja Video is already recording.</p></article>
+<article class="card"><p class="tag">Sports parents</p><h3>Your kid scores. Your hands are full of oranges.</h3><p>Say the word and catch the goal. No juggling the drinks.</p></article>
+<article class="card"><p class="tag">Fishermen</p><h3>The big one bites.</h3><p>Both hands busy? Say the word, get the video. Finally, proof for the pub.</p></article>
+<article class="card"><p class="tag">Pets</p><h3>The cat does the thing. Once.</h3><p>It’s on video before the cat changes its mind.</p></article>
+<article class="card"><p class="tag">Riders and explorers</p><h3>Record the downhill.</h3><p>Start recording by voice and keep your hands on the bars.</p></article>
+<article class="card"><p class="tag">When it matters</p><h3>Be the witness.</h3><p>Something happens fast. Say the word and you’re already recording.</p></article>
+</div>
+</div>
+</section>
+
+<style>
+.price{background:var(--y);color:#1b1d22;overflow:hidden}
+.price .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 40px;padding-block:clamp(40px,6vw,72px)}
+.price .big{font:700 clamp(56px,11vw,128px)/.95 "Chakra Petch",sans-serif;letter-spacing:-.02em}
+.price p{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:600;max-width:24rem}
+</style>
+<section class="price" aria-label="Price">
+<div class="wrap">
+<div class="big">1¢ a day</div>
+<p>$3.65 a year. Yes, really. We checked the zeros.</p>
+</div>
+</section>
+
+<style>
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.app{display:flex;flex-direction:column;gap:16px;padding:32px;border-radius:26px;background:var(--panel);border:1px solid var(--line)}
+.app-head{display:flex;align-items:center;gap:18px}
+.app-head svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+.app-head h3{font-size:36px}
+.app-head p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.app ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.app li{display:flex;gap:12px;align-items:flex-start}
+.app li::before{content:"";flex:none;width:9px;height:9px;margin-top:9px;transform:rotate(45deg);background:var(--y)}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:8px}
+.store{flex:1 1 170px;display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:10px 18px;border-radius:14px;background:#15161a;border:1px solid var(--line)}
+.store small{color:var(--soft);font-size:12px}.store b{font-size:18px}
+.store i{font-style:normal;align-self:flex-start;margin-top:6px;padding:2px 10px;border-radius:999px;background:var(--y);color:#1b1d22;font-size:12px;font-weight:700}
+</style>
+<section class="band" id="apps">
+<div class="wrap">
+<p class="kicker">The apps</p>
+<h2 class="h2">Two apps. One word.</h2>
+<div class="apps">
+<article class="app">
+<div class="app-head"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="30" fill="#2e3138"/><use href="#star" fill="#f2cc1e" transform="rotate(15 54 54) translate(54 54) scale(1.12) translate(-54 -54)"/><use href="#enn" fill="#d9dbdf"/></svg><div><h3>Ninja</h3><p>Music</p></div></div>
+<p style="margin:0">Plays the music stored on your phone, and lets you control it by voice.</p>
+<ul><li>Plays the music already on your phone</li><li>Finds songs and artists by name</li><li>Makes and edits playlists by voice</li><li>Pause, resume, stop and volume by voice</li></ul>
+<div class="stores"><div class="store"><small>Get it on</small><b>Google Play</b><i>Coming soon</i></div><div class="store"><small>Get it on</small><b>Galaxy Store</b><i>Coming soon</i></div></div>
+</article>
+<article class="app">
+<div class="app-head"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="30" fill="#2e3138"/><use href="#star" fill="#5c5e64" transform="rotate(15 54 54) translate(54 54) scale(1.12) translate(-54 -54)"/><use href="#enn" fill="#f2cc1e"/></svg><div><h3>Ninja Video</h3><p>Video</p></div></div>
+<p style="margin:0">Records video with your voice and controls the videos on your phone by voice.</p>
+<ul><li>Starts recording by voice, even from a locked phone</li><li>Plays the video you just recorded</li><li>Pause, resume, speed and volume by voice</li><li>Controls streaming video by voice, and changes the speed on video websites</li></ul>
+<div class="stores"><div class="store"><small>Get it on</small><b>Google Play</b><i>Coming soon</i></div><div class="store"><small>Get it on</small><b>Galaxy Store</b><i>Coming soon</i></div></div>
+</article>
+</div>
+</div>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);background:#141519}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:28px 64px;padding-block:48px}
+.foot h2{font-size:22px;margin-bottom:10px}
+.foot p{margin:0 0 6px;color:var(--soft)}
+.foot a{display:inline-block;padding:6px 0}
+.copy{flex-basis:100%;color:var(--soft);font-size:15px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+<footer class="foot">
+<div class="wrap">
+<div><h2>Contact</h2><p>Questions about the apps or your privacy:</p><p>Email: <a href="mailto:ninjuz@ninjuz.com">ninjuz@ninjuz.com</a></p></div>
+<div><h2>More</h2><p><a href="/about.html">About</a></p><p><a href="/privacy.html">Privacy Policy</a></p><p><a href="/terms.html">Terms of Use</a></p></div>
+<p class="copy">Puna Pty Ltd, Australia. © 2026 Puna Pty Ltd.</p>
+</div>
+</footer>
+
+<script>
+{
+// ---- Ninja hands-free demo (same listener and rules as the tested page at /webtest/voice) ----
+const SONGS = [
+ {title: 'Let It Go', src: '/ninja-demo-song.mp3'},
+ {title: 'Nut', src: '/demo/songs/nut.mp3'},
+ {title: 'Eric in Bangkok', src: '/demo/songs/eric-in-bangkok.mp3'}
+];
+// Song volume steps. The top step is the cap, so the visitor's voice stays louder than the song at the mic.
+const VOLS = [0.12, 0.18, 0.25, 0.35, 0.5];
+// A command counts only when "ninja" and the whole command come together, and only when Ninja is
+// very sure it heard "ninja" (so the songs' own singing can't set it off).
+const SURE = 0.95;
+const COMMANDS = {
+ 'ninja play let it go': {act: 'play', song: 0},
+ 'ninja play nut': {act: 'play', song: 1},
+ 'ninja play eric in bangkok': {act: 'play', song: 2},
+ 'ninja play eric': {act: 'play', song: 2},
+ 'ninja play': {act: 'noname'},
+ 'ninja pause': {act: 'pause'}, 'ninja paws': {act: 'pause'},
+ 'ninja resume': {act: 'resume'},
+ 'ninja next': {act: 'next'}, 'ninja previous': {act: 'previous'},
+ 'ninja louder': {act: 'up'}, 'ninja volume up': {act: 'up'},
+ 'ninja softer': {act: 'down'}, 'ninja volume down': {act: 'down'},
+ 'ninja stop': {act: 'stop'}
+};
+const PHRASES = Object.keys(COMMANDS).concat(['[unk]']);
+// Tap buttons, for visitors without a mic (and anyone who prefers to tap)
+const TAPS = ['ninja play let it go', 'ninja play nut', 'ninja play eric in bangkok', 'ninja pause', 'ninja resume',
+ 'ninja next', 'ninja previous', 'ninja louder', 'ninja softer', 'ninja stop'];
+const GLYPH = {play: '▶', next: '▶', previous: '▶', resume: '▶', pause: '❚❚', up: '+', down: '−', stop: '■', noname: 'N'};
+const IDLE_MS = 3 * 60 * 1000; // stop listening after 3 minutes with no command
+
+const $ = id => document.getElementById(id);
+const song = $('song'), screen = $('screen'), heard = $('heard'), glyph = $('glyph'), status = $('status');
+const probe = window.ninjaDemo = {ready: false, loadMs: null, actions: [], heard: [], steps: [], errors: []};
+let cur = -1, vol = 2, model = null, mic = null, idle = null, typing = null;
+song.volume = VOLS[vol];
+const step = s => probe.steps.push(Math.round(performance.now()) + ' ' + s);
+const nice = p => '“' + p.replace(/paws$/, 'pause').replace(/^ninja/, 'Ninja').replace(/let it go/, 'Let It Go').replace(/ nut$/, ' Nut').replace(/eric in bangkok$/, 'Eric in Bangkok') + '”';
+
+function showSong() {
+  $('np').hidden = cur < 0;
+  if (cur >= 0) $('nptitle').textContent = '♪ ' + SONGS[cur].title + ' · ' + (cur + 1) + ' of 3' + (song.paused ? ' (paused)' : '');
+}
+function playSong(i) {
+  cur = i; song.src = SONGS[i].src; song.currentTime = 0; song.volume = VOLS[vol];
+  song.play().catch(() => {});
+  return 'Playing: ' + SONGS[i].title;
+}
+// Does what the command asks, the way the Ninja app does it, and returns what the phone shows.
+function act(c) {
+  const playing = !song.paused && !song.ended;
+  switch (c.act) {
+    case 'play': return playSong(c.song);
+    case 'noname': return 'Say a song name: Let It Go, Nut or Eric in Bangkok';
+    case 'pause': if (!playing) return 'Nothing is playing'; song.pause(); return 'Paused';
+    case 'resume': if (playing) return 'Already playing'; if (cur >= 0 && song.currentTime > 0) { song.play().catch(() => {}); return 'Resumed'; } return 'Nothing to resume. Say “Ninja play Let It Go”';
+    case 'next': return playSong(((cur < 0 ? 0 : cur) + 1) % 3);
+    case 'previous': return playSong(((cur < 0 ? 0 : cur) + 2) % 3);
+    case 'up': if (vol === VOLS.length - 1) return 'Already at the loudest for this demo'; vol++; song.volume = VOLS[vol]; return 'Louder';
+    case 'down': if (vol === 0) return 'Already at the softest'; vol--; song.volume = VOLS[vol]; return 'Softer';
+    case 'stop': song.pause(); song.currentTime = 0; return 'Stopped';
+  }
+}
+function show(phrase, c, did) {
+  clearInterval(typing); heard.textContent = nice(phrase);
+  glyph.textContent = GLYPH[c.act] || 'N'; status.textContent = did; showSong();
+  probe.actions.push({phrase, did});
+}
+function bringPhone() { const r = screen.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) screen.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); }
+
+// ---- tap buttons ----
+const btns = TAPS.map(p => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cmd'; b.setAttribute('aria-pressed', 'false');
+  b.textContent = nice(p); b.addEventListener('click', () => tap(p, b)); $('cmds').append(b); return b;
+});
+function tap(p, b) {
+  btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const c = COMMANDS[p]; const did = act(c); // the song reacts on the tap itself, so the browser allows the sound
+  clearInterval(typing); bringPhone(); heard.textContent = ''; glyph.textContent = '…'; status.textContent = 'Listening';
+  const words = nice(p); let n = 0;
+  typing = setInterval(() => { n++; heard.textContent = words.slice(0, n); if (n >= words.length) { clearInterval(typing); show(p, c, did); } }, 40);
+}
+
+// ---- hands-free listening ----
+// Finds the longest whole command in what Ninja heard. Returns null when there is none.
+function findCommand(words) {
+  let best = null; const w = words.map(x => x.word);
+  for (const phrase of Object.keys(COMMANDS)) {
+    const p = phrase.split(' ');
+    for (let i = 0; i + p.length <= w.length; i++)
+      if (p.every((x, k) => w[i + k] === x) && (!best || p.length > best.len)) best = {phrase, len: p.length, sure: words[i].conf};
+  }
+  return best;
+}
+function onHeard(result) {
+  const words = (result && result.result) || [];
+  if (!words.length) return;
+  const best = findCommand(words);
+  probe.heard.push((result.text || '') + (best ? ' (' + Math.round(best.sure * 100) + '%)' : ''));
+  if (!best || best.sure < SURE) return; // not a command, or not sure it was a person saying "Ninja"
+  const c = COMMANDS[best.phrase];
+  btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+  show(best.phrase, c, act(c)); resetIdle();
+}
+function resetIdle() { clearTimeout(idle); idle = setTimeout(() => stop('Stopped listening after 3 minutes with no command. Tap Try it to talk to Ninja again.'), IDLE_MS); }
+const MIC = {audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1}, video: false};
+const micName = s => { const t = s.getAudioTracks()[0]; return (t && t.label) || 'unnamed'; };
+// Ninja's files are fetched fresh and not kept (no cache, no saved copy).
+async function freshScript(url) {
+  const r = await fetch(url, {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
+  return URL.createObjectURL(new Blob([await r.text()], {type: 'text/javascript'}));
+}
+function loadVosk() {
+  if (window.Vosk) return Promise.resolve();
+  return freshScript('/demo/vosk-v2.js').then(u => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('the listening program did not load')); document.head.append(s); }));
+}
+function loadModel(url) {
+  return new Promise((resolve, reject) => {
+    const m = new Vosk.Model(url);
+    m.on('load', msg => msg.result ? resolve(m) : reject(new Error('the speech files did not load')));
+    m.on('error', msg => reject(new Error(msg.error || 'the speech files did not load')));
+  });
+}
+// Earlier test pages saved Ninja's files in the browser (a database called "/vosk"); remove any such copy.
+async function removeSavedFiles() {
+  try {
+    const dbs = indexedDB.databases ? await indexedDB.databases() : [{name: '/vosk'}];
+    for (const d of dbs) if (d.name === '/vosk') await new Promise(r => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); });
+  } catch (e) {}
+}
+// The clip covers the wait while Ninja's files load. It is silent, and Ninja starts listening only after it is put away.
+function showClip() { const v = $('clip'); $('clipbox').hidden = false; v.currentTime = 0; v.play().catch(() => {}); step('clip playing'); }
+function hideClip(why) { const box = $('clipbox'); if (box.hidden) return; $('clip').pause(); box.hidden = true; step('clip put away: ' + why); }
+$('skip').addEventListener('click', () => hideClip('skipped'));
+
+const btn = $('mic'), label = $('miclabel'), state = $('micstate');
+async function start() {
+  btn.disabled = true; let stream = null;
+  try {
+    state.textContent = 'Allow the microphone to start Ninja.';
+    stream = await navigator.mediaDevices.getUserMedia(MIC); step('mic allowed');
+    if (!model) {
+      await removeSavedFiles(); showClip();
+      const t0 = performance.now();
+      const tick = setInterval(() => { state.textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
+      try { await loadVosk(); model = await loadModel(new URL('/demo/model-v2.tar.gz', location.href).href); } finally { clearInterval(tick); }
+      probe.loadMs = Math.round(performance.now() - t0); hideClip('Ninja ready');
+    }
+    const ctx = new AudioContext();
+    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} } // some browsers start the sound engine asleep
+    const channel = new MessageChannel(); model.registerPort(channel.port1);
+    const rec = new model.KaldiRecognizer(ctx.sampleRate, JSON.stringify(PHRASES));
+    rec.setWords(true);
+    rec.on('result', m => onHeard(m.result));
+    rec.on('partialresult', m => { const p = m.result && m.result.partial && m.result.partial.replace(/\[unk\]/g, '').trim(); if (p) { clearInterval(typing); heard.textContent = p + '…'; } });
+    await ctx.audioWorklet.addModule(await freshScript('/demo/recognizer-processor.js'));
+    const node = new AudioWorkletNode(ctx, 'recognizer-processor', {channelCount: 1, numberOfInputs: 1, numberOfOutputs: 1});
+    node.port.postMessage({action: 'init', recognizerId: rec.id}, [channel.port2]);
+    node.connect(ctx.destination);
+    const src = ctx.createMediaStreamSource(stream); src.connect(node); watchTrack(stream);
+    mic = {stream, ctx, rec, src, node, switching: false, again: false};
+    probe.ready = true; step('listening on ' + micName(stream)); resetIdle();
+    btn.classList.add('on'); label.textContent = 'Listening… tap to stop'; screen.classList.add('on');
+    state.textContent = 'Ninja is listening' + (probe.loadMs ? ' (ready in ' + (probe.loadMs / 1000).toFixed(1) + ' s)' : '') + '. Say “Ninja play Let It Go”.';
+    glyph.textContent = 'N'; status.textContent = 'Listening'; heard.textContent = 'Say “Ninja”…'; bringPhone();
+  } catch (e) {
+    hideClip('stopped'); probe.errors.push(String(e)); if (stream) stream.getTracks().forEach(t => t.stop());
+    const name = e && e.name;
+    state.textContent = name === 'NotAllowedError' ? 'The microphone is blocked, so Ninja did not load. Allow it for this site and tap Try it again, or tap a command below.'
+      : name === 'NotFoundError' ? 'No microphone was found. Tap a command below instead.'
+      : !stream ? 'The microphone did not start. Tap Try it to try again, or tap a command below.'
+      : 'Ninja could not get ready (' + (e && e.message || e) + '). Check your connection and tap Try it again.';
+  }
+  btn.disabled = false;
+}
+function stop(msg) {
+  clearTimeout(idle);
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); try { mic.rec.remove(); } catch (e) {}
+  mic = null; probe.ready = false;
+  btn.classList.remove('on'); label.textContent = 'Try it'; screen.classList.remove('on');
+  state.textContent = msg || 'Ninja stopped listening. Tap Try it to start again.';
+}
+function watchTrack(s) { const t = s.getAudioTracks()[0]; if (t) t.addEventListener('ended', () => { if (mic && mic.stream === s) switchMic(); }); }
+// When earbuds or another mic are connected or removed, Ninja moves to the phone's current mic by itself.
+// Changes are handled one at a time; one that arrives during a switch is done straight after it.
+async function switchMic() {
+  if (!mic) return;
+  if (mic.switching) { mic.again = true; return; }
+  const m = mic; m.switching = true;
+  do {
+    m.again = false;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia(MIC);
+      if (mic !== m) { s.getTracks().forEach(x => x.stop()); return; }
+      const ns = m.ctx.createMediaStreamSource(s); ns.connect(m.node);
+      m.src.disconnect(); m.stream.getTracks().forEach(x => x.stop());
+      m.src = ns; m.stream = s; watchTrack(s); step('mic changed to ' + micName(s));
+    } catch (e) { step('mic change failed: ' + (e && e.name || e)); }
+  } while (m.again && mic === m);
+  m.switching = false;
+}
+song.addEventListener('timeupdate', () => { $('prog').style.width = (song.duration ? 100 * song.currentTime / song.duration : 0) + '%'; });
+song.addEventListener('play', showSong); song.addEventListener('pause', showSong);
+song.addEventListener('ended', () => { glyph.textContent = 'N'; status.textContent = 'Song finished'; showSong(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && mic) stop('Ninja stopped listening when you left the page. Tap Try it to start again.'); });
+
+// Hands-free needs a secure page, a microphone and a modern browser. Otherwise the tap buttons do the demo.
+const canListen = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode && window.WebAssembly && window.fetch;
+if (canListen) {
+  btn.hidden = false; $('micnote').hidden = false;
+  btn.addEventListener('click', () => { mic ? stop() : start(); });
+  navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', switchMic);
+} else { $('orTap').textContent = 'Tap one:'; state.textContent = 'Hands-free needs an up-to-date browser. Tap the commands instead.'; }
+}
+</script>
+</body>
+</html>
