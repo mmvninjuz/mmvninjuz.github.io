@@ -152,7 +152,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 <p class="note" id="orTap" style="margin:4px 0 2px">Or tap one:</p>
 <div id="cmds" class="chips" role="group" aria-label="Example commands"></div>
 <p><button type="button" id="ninjareport" class="skip">Copy test report</button></p>
-<p class="note">Demo songs: “Let It Go”, “Nut” and “Eric in Bangkok”, our own songs.</p>
+<p class="note">Demo songs: “Let It Go”, “Nut” and “Funky Go”, our own songs.</p>
 </div>
 <div class="phone" aria-hidden="false">
 <div class="screen" id="screen">
@@ -315,7 +315,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3
 const SONGS = [
  {title: 'Let It Go', src: '/ninja-demo-song.mp3'},
  {title: 'Nut', src: '/demo/songs/nut.mp3'},
- {title: 'Eric in Bangkok', src: '/demo/songs/eric-in-bangkok.mp3'}
+ {title: 'Funky Go', src: '/demo/songs/funky-go.mp3'}
 ];
 // Song volume steps. The top step is the cap, so the visitor's voice stays louder than the song at the mic.
 const VOLS = [0.12, 0.18, 0.25, 0.35, 0.5];
@@ -325,8 +325,8 @@ const SURE = 0.95;
 const COMMANDS = {
  'ninja play let it go': {act: 'play', song: 0},
  'ninja play nut': {act: 'play', song: 1},
- 'ninja play eric in bangkok': {act: 'play', song: 2},
- 'ninja play eric': {act: 'play', song: 2},
+ 'ninja play funky go': {act: 'play', song: 2},
+ 'ninja play funky': {act: 'play', song: 2},
  'ninja play': {act: 'noname'},
  'ninja pause': {act: 'pause'}, 'ninja paws': {act: 'pause'},
  'ninja resume': {act: 'resume'},
@@ -337,7 +337,7 @@ const COMMANDS = {
 };
 const PHRASES = Object.keys(COMMANDS).concat(['[unk]']);
 // Tap buttons, for visitors without a mic (and anyone who prefers to tap)
-const TAPS = ['ninja play let it go', 'ninja play nut', 'ninja play eric in bangkok', 'ninja pause', 'ninja resume',
+const TAPS = ['ninja play let it go', 'ninja play nut', 'ninja play funky go', 'ninja pause', 'ninja resume',
  'ninja next', 'ninja previous', 'ninja louder', 'ninja softer', 'ninja stop'];
 const GLYPH = {play: '▶', next: '▶', previous: '▶', resume: '▶', pause: '❚❚', up: '+', down: '−', stop: '■', noname: 'N'};
 const IDLE_MS = 3 * 60 * 1000; // stop listening after 3 minutes with no command
@@ -349,7 +349,7 @@ let cur = -1, vol = 2, model = null, mic = null, idle = null, typing = null;
 song.volume = VOLS[vol];
 let tap0 = 0;
 const step = s => probe.steps.push(((performance.now() - tap0) / 1000).toFixed(1) + ' s  ' + s);
-const nice = p => '“' + p.replace(/paws$/, 'pause').replace(/^ninja/, 'Ninja').replace(/let it go/, 'Let It Go').replace(/ nut$/, ' Nut').replace(/eric in bangkok$/, 'Eric in Bangkok') + '”';
+const nice = p => '“' + p.replace(/paws$/, 'pause').replace(/^ninja/, 'Ninja').replace(/let it go/, 'Let It Go').replace(/ nut$/, ' Nut').replace(/funky go$/, 'Funky Go') + '”';
 
 function showSong() {
   $('np').hidden = cur < 0;
@@ -365,7 +365,7 @@ function act(c) {
   const playing = !song.paused && !song.ended;
   switch (c.act) {
     case 'play': return playSong(c.song);
-    case 'noname': return 'Say a song name: Let It Go, Nut or Eric in Bangkok';
+    case 'noname': return 'Say a song name: Let It Go, Nut or Funky Go';
     case 'pause': if (!playing) return 'Nothing is playing'; song.pause(); return 'Paused';
     case 'resume': if (playing) return 'Already playing'; if (cur >= 0 && song.currentTime > 0) { song.play().catch(() => {}); return 'Resumed'; } return 'Nothing to resume. Say “Ninja play Let It Go”';
     case 'next': return playSong(((cur < 0 ? 0 : cur) + 1) % 3);
@@ -462,8 +462,13 @@ async function start() {
       const tick = setInterval(() => { state.textContent = 'Getting Ninja ready… ' + Math.round((performance.now() - t0) / 1000) + ' s'; }, 500);
       try {
         await loadVosk(); const t1 = performance.now();
-        model = await loadModel(new URL('/demo/model-v2.tar.gz', location.href).href);
-        step('speech files (27.5 MB) downloaded and unpacked in ' + ((performance.now() - t1) / 1000).toFixed(1) + ' s');
+        // Slim speech files (13 Dec): downloaded fresh, rebuilt in memory, handed to the listener, then let go.
+        await new Promise((res, rej) => { if (window.NinjaSlim) return res(); freshScript('/demo/slim-model.js').then(u => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => rej(new Error('the listening program did not load')); document.head.append(s); }, rej); });
+        const slim = await NinjaSlim.fetchSlim(new URL('/demo/model-slim.pack.gz', location.href).href);
+        step('speech files (10.7 MB) downloaded in ' + (slim.downloadMs / 1000).toFixed(1) + ' s, rebuilt in ' + (slim.rebuildMs / 1000).toFixed(1) + ' s');
+        const blobUrl = URL.createObjectURL(new Blob([slim.tar], {type: 'application/x-tar'}));
+        try { model = await loadModel(blobUrl); } finally { URL.revokeObjectURL(blobUrl); }
+        step('speech files handed to the listener in ' + ((performance.now() - t1) / 1000).toFixed(1) + ' s after the program loaded');
       } finally { clearInterval(tick); }
       probe.loadMs = Math.round(performance.now() - t0); hideClip('Ninja ready');
     }
