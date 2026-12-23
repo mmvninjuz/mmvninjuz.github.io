@@ -328,7 +328,7 @@ var PLAY={
  nowake:function(){toast("Say Ninja first");return["Without the word Ninja, the phone does nothing but remind you to say it.","pause"]}
 };
 var REC={
- record:function(){if(R.phase==="recording"){toast("Camera already recording");return["Ninja is already recording.","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself, even from a locked phone. A red dot and a timer show. You never touched the phone.","Ninja record"]},
+ record:function(){if(R.phase==="recording"){return["","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself, even from a locked phone. A red dot and a timer show. You never touched the phone.","Ninja record"]},
  rstop:function(){if(R.phase!=="recording"){toast(NOTHING);return["Nothing is recording, so there is nothing to stop.","Ninja stop"]}return saveRec("Ninja stop")},
  last:function(){if(R.phase==="recording")return["Stop the recording first.","Ninja play my last video"];R.phase="play";return["Plays the newest video you recorded with Ninja.","Ninja play my last video"]},
  rreset:function(){R.phase="locked";R.secs=0;return["Back to the locked phone with Ninja listening.",""]}
