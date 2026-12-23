@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninja Video example</title>
+<meta name="claude:search" content="A clickable example of the Ninja Video app for Android that runs on a website. A phone on the page shows what you see when you tap a voice command: play, pause, speed and volume, recording from a locked phone, saving a website and controlling its video. Dark, futuristic look with Ninja yellow. Also called a demo, a prototype or a try-it page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a ninja's mission console. Same look as ninjuz.com: charcoal, Ninja yellow, Chakra Petch over Inter.
+   LAYOUT: header, three scene tabs, one phone, the commands to tap under it (beside it on wide screens), a plain line saying what you are seeing. */
+:root{color-scheme:dark;--bg:#1b1d22;--panel:#2e3138;--panel2:#262930;--line:#41454e;--ink:#eceef1;--soft:#b9bdc6;--y:#f2cc1e;--ydim:#8a7414;--red:#d93636;--glass:#0f1013;
+--display:"Chakra Petch",Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.head{padding:28px 0 8px}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px var(--display);margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+a.brand{color:inherit;text-decoration:none}
+.kicker{color:var(--y);font-weight:600;font-size:15px;margin-bottom:6px}
+.head h1{font-size:clamp(30px,6vw,48px);margin-bottom:10px}
+.lede{color:var(--soft);max-width:36rem}
+.tabs{display:flex;gap:8px;margin:22px 0 22px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:1 1 0;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1b1d22}
+.stage{display:grid;grid-template-columns:1fr;gap:26px;justify-items:center;align-items:start;padding-bottom:36px}
+.pw{width:100%;display:flex;justify-content:center}
+@media (min-width:860px){.stage{grid-template-columns:340px 1fr;justify-items:stretch;gap:48px}.pw{position:sticky;top:18px}}
+/* Narrow screens: the phone stays pinned at the top and the explanation sits under it, so the commands scroll beneath both. */
+@media (max-width:859px){.stage{gap:0}.pw{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -18px;width:calc(100% + 36px);padding:8px 18px 6px}.phone{aspect-ratio:auto;height:390px}.video{aspect-ratio:16/9}.side{display:block}.side>*{margin-bottom:16px}.now{position:sticky;top:404px;z-index:19;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 0 0 6px var(--bg)}.say-h{display:none}}
+.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);font-size:14px}
+</style>
+<header class="head"><div class="wrap">
+<a class="brand" href="./"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="30" fill="#2e3138"/><path fill="#5c5e64" transform="rotate(15 54 54)" d="M54,54 L41.4,44.8 L67.5,12.4 Q63,37.9 68.4,52.1 Z M54,54 L63.2,41.4 L95.6,67.5 Q70.2,63 55.9,68.4 Z M54,54 L66.6,63.2 L40.5,95.6 Q45,70.2 39.6,55.9 Z M54,54 L44.8,66.6 L12.4,40.5 Q37.9,45 52.1,39.6 Z"/><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>Ninjuz</a>
+<p class="kicker">Ninja Video, example</p>
+<h1>Tap a command. Watch the phone do it.</h1>
+<p class="lede">This is the real Ninja Video, drawn small. Say <b>Ninja</b>, then what you want. Here you tap instead of talk.</p>
+</div></header>
+
+<main class="wrap">
+<div class="tabs" role="group" aria-label="Pick an example">
+<button type="button" class="tab" data-scene="play" aria-pressed="true">Play videos</button>
+<button type="button" class="tab" data-scene="record" aria-pressed="false">Record</button>
+<button type="button" class="tab" data-scene="web" aria-pressed="false">Websites</button>
+</div>
+
+<style>
+.phone{width:min(320px,100%);aspect-ratio:9/17.5;border-radius:44px;border:10px solid var(--glass);background:var(--glass);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1.5px #4a4e57}
+.screen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#2a2d34,#1d1f24);display:flex;flex-direction:column}
+.scene{display:none;flex:1;flex-direction:column;min-height:0;padding:14px 14px 0}
+.scene.show{display:flex}
+.bar-top{display:flex;align-items:center;gap:8px;font:600 14px var(--display);color:var(--soft);margin-bottom:10px}
+.bar-top svg{width:20px;height:20px}
+.video{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#101114;border:1px solid #3a3d45}
+.clip{position:absolute;inset:0;background:linear-gradient(180deg,#1d3a5f 0%,#e07a3f 62%,#f2cc1e 100%)}
+.clip::before{content:"";position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:#fff3b0;box-shadow:0 0 30px 8px rgba(255,243,176,.55);left:8%;top:54%;animation:sun var(--d,8s) linear infinite alternate;animation-play-state:paused}
+.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#0e2740,#07131f)}
+.clip.go::before{animation-play-state:running}
+.clip.cam{background:linear-gradient(160deg,#2f4a3a 0%,#7b8f5d 45%,#3d3328 100%)}
+.clip.cam::before{background:#d9e6c4;box-shadow:0 0 26px 6px rgba(217,230,196,.45);top:30%}
+.clip.cam::after{background:linear-gradient(180deg,#2a2218,#14100b)}
+@keyframes sun{from{left:8%;top:54%}50%{top:22%}to{left:66%;top:54%}}
+.vtag{position:absolute;left:8px;top:8px;z-index:2;padding:2px 9px;border-radius:999px;background:rgba(15,16,19,.72);font-size:12px;font-weight:600}
+.idle{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(16,17,20,.82);font:600 15px var(--display);color:var(--soft);text-align:center;padding:10px}
+.paused{position:absolute;inset:0;z-index:2;display:none;place-items:center}
+.paused i{width:44px;height:44px;border-radius:50%;background:rgba(15,16,19,.72);border:2px solid var(--y);display:grid;place-items:center}
+.paused i::before{content:"";width:0;height:0;border-left:13px solid var(--y);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.video.isPaused .paused{display:grid}
+.meta{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:14px}
+.meta b{font-family:var(--display);font-size:16px}
+.meta span{color:var(--soft);font-variant-numeric:tabular-nums}
+.pbar{height:5px;border-radius:3px;background:#3a3d45;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--y)}
+.badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
+.badge{padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--soft)}
+.vol{display:flex;align-items:flex-end;gap:3px;height:20px}
+.vol i{width:5px;height:6px;border-radius:2px;background:#4a4e57}
+.vol i:nth-child(n+4){height:10px}.vol i:nth-child(n+7){height:15px}.vol i:nth-child(n+9){height:20px}
+.vol i.on{background:var(--y)}
+.statusline{margin-top:10px;color:var(--soft);font-size:14px}
+.scene.full .bar-top,.scene.full .meta,.scene.full .pbar,.scene.full .badges,.scene.full .statusline{display:none}
+.scene.full{padding:0}
+.scene.full .video{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;border:0}
+.heard{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 14px 14px;background:linear-gradient(180deg,transparent,rgba(15,16,19,.92) 40%)}
+.listen{display:flex;align-items:flex-end;gap:3px;height:20px;flex:none}
+.listen i{width:4px;height:5px;border-radius:2px;background:var(--y)}
+.heard.on .listen i{animation:bar .9s ease-in-out infinite}
+.listen i:nth-child(2){animation-delay:-.3s}.listen i:nth-child(3){animation-delay:-.6s}.listen i:nth-child(4){animation-delay:-.15s}
+@keyframes bar{0%,100%{height:5px}50%{height:20px}}
+.heard-t{font:600 15px var(--display);min-height:1.4em}
+.toast{position:absolute;left:12px;right:12px;bottom:58px;z-index:7;padding:10px 14px;border-radius:14px;background:#0f1013;border:1.5px solid var(--y);font-size:14px;font-weight:600;text-align:center;display:none}
+.toast.show{display:block}
+</style>
+<div class="stage">
+<div class="pw"><div class="phone"><div class="screen" id="screen">
+
+<!-- PLAY -->
+<section class="scene show" id="sc-play" aria-label="Phone screen: playing videos">
+<div class="bar-top"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>Ninja Video</div>
+<div class="video" id="p-video"><div class="clip" id="p-clip"></div><div class="paused"><i></i></div><div class="idle" id="p-idle">Nothing playing</div></div>
+<div class="meta"><b id="p-title">No video yet</b><span id="p-time">0:00 / 2:30</span></div>
+<div class="pbar"><i id="p-bar"></i></div>
+<div class="badges"><span class="badge" id="p-speed">1x</span><span class="vol" id="p-vol" aria-label="Volume"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="badge" id="p-mode">Normal screen</span></div>
+<p class="statusline" id="p-status">Listening</p>
+</section>
+
+<!-- RECORD -->
+<section class="scene" id="sc-rec" aria-label="Phone screen: recording">
+<div id="r-locked" style="flex:1;display:flex;flex-direction:column;align-items:center;padding-top:34px;gap:6px">
+<div style="font:700 56px var(--display);font-variant-numeric:tabular-nums">10:42</div>
+<div style="color:var(--soft);font-size:14px">Locked. In your pocket.</div>
+<div style="margin-top:26px;width:100%;padding:12px 14px;border-radius:16px;background:#2e3138;border:1px solid var(--line);display:flex;gap:12px;align-items:center">
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f2cc1e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+<div style="font-size:14px;line-height:1.35"><b>Ninja Video</b><br><span style="color:var(--soft)">Ninja is listening</span></div></div>
+</div>
+<div id="r-cam" style="flex:1;display:none;flex-direction:column;margin:-14px -14px 0">
+<div class="video" style="flex:1;aspect-ratio:auto;border-radius:0;border:0"><div class="clip cam go" style="--d:9s"></div>
+<div style="position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(15,16,19,.72);font-weight:600;font-variant-numeric:tabular-nums"><i style="width:12px;height:12px;border-radius:50%;background:#ff4d4d;animation:pulse 1s ease-in-out infinite"></i><span id="r-timer">0:00</span></div>
+<button type="button" id="r-stop" style="position:absolute;left:14px;right:14px;bottom:60px;z-index:4;min-height:48px;border-radius:14px;border:0;background:var(--red);color:#fff;font:700 15px var(--display);letter-spacing:.03em;cursor:pointer">STOP RECORDING</button></div>
+</div>
+<div id="r-saved" style="flex:1;display:none;flex-direction:column;gap:12px;padding-top:18px">
+<div style="font:700 18px var(--display)">Saved</div>
+<div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#2e3138;border:1px solid var(--line)">
+<div class="video" style="width:96px;flex:none"><div class="clip cam"></div></div>
+<div><b id="r-name" style="font-family:var(--display);font-size:17px">My video 4</b><div id="r-len" style="color:var(--soft);font-size:14px">0:07</div></div></div>
+<p style="color:var(--soft);font-size:14px">Under a second is not kept.</p>
+</div>
+<div id="r-ended" style="flex:1;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font:600 17px var(--display);color:var(--soft);background:#0b0c0e;margin:-14px -14px 0">Recording ended - screen turned off</div>
+<div id="r-play" style="flex:1;display:none;flex-direction:column">
+<div class="bar-top"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>Ninja Video</div>
+<div class="video"><div class="clip cam go"></div></div>
+<div class="meta"><b id="r-pname">My video 4</b><span>Playing</span></div>
+<p class="statusline">Your newest recording.</p>
+</div>
+</section>
+
+<!-- WEBSITES -->
+<section class="scene" id="sc-web" aria-label="Phone screen: websites">
+<div id="w-start" style="flex:1;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#2e3138;border:1px solid var(--line);font-size:13px;color:var(--soft)">videos.example.com/sunset
+<span style="margin-left:auto;display:inline-flex" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#b9bdc6" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 11 7.4-3.6M8.3 13l7.4 3.6"/></svg></span></div>
+<div class="video"><div class="clip" style="--d:8s"></div><div class="vtag">Another app</div></div>
+<b style="font-family:var(--display);font-size:16px">Sunset time-lapse</b>
+<p class="statusline" style="margin:0">A video on a website, in your usual browser.</p>
+</div>
+<div id="w-share" style="flex:1;display:none;align-items:center;justify-content:center">
+<div style="width:100%;padding:16px;border-radius:18px;background:#2e3138;border:1.5px solid var(--y);display:flex;flex-direction:column;gap:10px">
+<b style="font:700 17px var(--display)">Open this link in Ninja?</b>
+<span style="font-size:13px;color:var(--soft);overflow-wrap:anywhere">https://videos.example.com/sunset</span>
+<div style="display:flex;gap:10px;margin-top:4px"><button type="button" id="w-cancel" style="flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:600;cursor:pointer">Cancel</button><button type="button" id="w-confirm" style="flex:1;min-height:46px;border-radius:12px;border:0;background:var(--y);color:#1b1d22;font-weight:700;cursor:pointer">Confirm</button></div>
+</div></div>
+<div id="w-search" style="flex:1;display:none;flex-direction:column;gap:8px">
+<div class="bar-top" style="margin-bottom:2px">Searching the web for “Example Videos”</div>
+<div style="padding:10px 12px;border-radius:12px;background:#2e3138;font-size:14px"><b>Example Videos</b><br><span style="color:var(--soft)">Short clips to watch. videos.example.com</span></div>
+<div style="padding:10px 12px;border-radius:12px;background:#2e3138;font-size:14px"><b>Example Videos on the web</b><br><span style="color:var(--soft)">More about the site.</span></div>
+<p class="statusline" style="margin:0">A website Ninja has not saved yet opens as a web search.</p>
+</div>
+<div id="w-site" style="flex:1;display:none;flex-direction:column">
+<div class="bar-top"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>videos.example.com</div>
+<div class="video" id="w-video"><div class="clip" id="w-clip" style="--d:8s"></div><div class="paused"><i></i></div></div>
+<div class="meta"><b>Sunset time-lapse</b><span id="w-time">0:00 / 3:10</span></div>
+<div class="pbar"><i id="w-bar"></i></div>
+<div class="badges"><span class="vol" id="w-vol" aria-label="Volume"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="badge" id="w-mode">Normal screen</span></div>
+<p class="statusline" id="w-status">Ninja's own web screen.</p>
+</div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="heard" id="heard"><div class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="heard-t" id="heard-t">Say “Ninja”…</div></div>
+</div></div></div>
+
+<style>
+.side{width:100%;max-width:560px;display:flex;flex-direction:column;gap:18px}
+.say-h{font-size:22px}
+.group{display:flex;flex-direction:column;gap:8px}
+.group>p{color:var(--soft);font-size:14px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:6px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;font-size:16px;text-align:left;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;transition:border-color .2s}
+.chip small{display:block;color:var(--soft);font-size:13px;font-weight:500;line-height:1.25}
+.chip:hover{border-color:var(--y)}
+.chip.fresh{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 20px rgba(242,204,30,.18)}
+.chip.wide{flex:1 1 100%}
+.now{padding:16px 18px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--y)}
+.now b{display:block;color:var(--y);font-size:14px;margin-bottom:4px}
+.set{display:none;flex-direction:column;gap:18px}
+.set.show{display:flex}
+</style>
+<div class="side">
+<h2 class="say-h" id="say-h">Say it</h2>
+<div class="now" aria-live="polite"><b>What you are seeing</b><span id="now">Pick a command.</span></div>
+
+<div class="set show" id="set-play">
+<div class="group"><p>Start a video</p><div class="chips">
+<button type="button" class="chip" data-act="play">Ninja play beach day<small>Plays a video from your phone</small></button></div></div>
+<div class="group"><p>Pause and skip</p><div class="chips">
+<button type="button" class="chip" data-act="pause">Ninja pause</button>
+<button type="button" class="chip" data-act="resume">Ninja resume</button>
+<button type="button" class="chip" data-act="ahead">Ninja skip ahead<small>15 seconds</small></button>
+<button type="button" class="chip" data-act="back">Ninja back<small>10 seconds</small></button></div></div>
+<div class="group"><p>Speed</p><div class="chips">
+<button type="button" class="chip" data-act="faster">Ninja faster</button>
+<button type="button" class="chip" data-act="slower">Ninja slower</button>
+<button type="button" class="chip" data-act="normal">Ninja normal speed</button></div></div>
+<div class="group"><p>Volume and screen</p><div class="chips">
+<button type="button" class="chip" data-act="louder">Ninja louder</button>
+<button type="button" class="chip" data-act="softer">Ninja softer</button>
+<button type="button" class="chip" data-act="mute">Ninja mute</button>
+<button type="button" class="chip" data-act="soundon">Ninja sound on</button>
+<button type="button" class="chip" data-act="full">Ninja full screen</button>
+<button type="button" class="chip" data-act="screen">Ninja normal screen</button></div></div>
+<div class="group"><p>Without the word Ninja</p><div class="chips">
+<button type="button" class="chip" data-act="nowake">pause<small>Said on its own. Nothing happens.</small></button></div></div>
+</div>
+
+<div class="set" id="set-record">
+<div class="group"><p>From a locked phone</p><div class="chips">
+<button type="button" class="chip wide" data-act="record">Ninja record<small>The camera opens and records. A red dot and a timer show.</small></button></div></div>
+<div class="group"><p>While it records</p><div class="chips">
+<button type="button" class="chip" data-act="rstop">Ninja stop<small>Saves it as My video 1, 2, 3 and so on</small></button>
+<button type="button" class="chip" data-act="screenoff">Screen turns off<small>Recording ends by itself</small></button>
+<button type="button" class="chip" data-act="record2">Ninja record again<small>Already recording</small></button></div></div>
+<div class="group"><p>Afterwards</p><div class="chips">
+<button type="button" class="chip" data-act="last">Ninja play my last video</button>
+<button type="button" class="chip" data-act="rreset">Start again<small>Back to the locked phone</small></button></div></div>
+</div>
+
+<div class="set" id="set-web">
+<div class="group"><p>Save a website</p><div class="chips">
+<button type="button" class="chip wide" data-act="share">Share a link to Ninja Video<small>From your browser's share button. Tap Confirm to save the site.</small></button></div></div>
+<div class="group"><p>Open it by voice</p><div class="chips">
+<button type="button" class="chip" data-act="open">Ninja open Example Videos<small>Opens a saved site, or searches the web</small></button></div></div>
+<div class="group"><p>Control its video</p><div class="chips">
+<button type="button" class="chip" data-act="wresume">Ninja resume</button>
+<button type="button" class="chip" data-act="wpause">Ninja pause</button>
+<button type="button" class="chip" data-act="wahead">Ninja skip ahead</button>
+<button type="button" class="chip" data-act="wback">Ninja back</button>
+<button type="button" class="chip" data-act="wlouder">Ninja louder</button>
+<button type="button" class="chip" data-act="wsofter">Ninja softer</button>
+<button type="button" class="chip" data-act="wgo230">Ninja go to two thirty</button>
+<button type="button" class="chip" data-act="whalf">Ninja go to halfway</button>
+<button type="button" class="chip" data-act="wbegin">Ninja go to the beginning</button>
+<button type="button" class="chip" data-act="wreplay">Ninja replay</button>
+<button type="button" class="chip" data-act="wfull">Ninja full screen</button>
+<button type="button" class="chip" data-act="wnormal">Ninja normal screen</button>
+<button type="button" class="chip" data-act="wstretch">Ninja stretch<small>A site may not allow it</small></button></div></div>
+<div class="group"><div class="chips"><button type="button" class="chip" data-act="wreset">Start again<small>Back to the start</small></button></div></div>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="foot"><div class="wrap"><p style="margin:0 0 10px"><a href="./" style="color:var(--y);font-weight:600">Back to ninjuz.com</a></p>Example only. Nothing is recorded or sent from this page, and the videos are made up. The real Ninja Video listens for your voice and plays your own videos.</div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var SPEEDS=[0.25,0.5,0.75,1,1.25,1.5,2];
+var NOTHING="Nothing is playing. Say Ninja play, then a video name.";
+var scene="play";
+var P={loaded:false,playing:false,t:0,dur:150,si:3,vol:6,full:false};
+var R={phase:"locked",secs:0,n:4};
+var W={phase:"start",saved:false,playing:false,t:0,dur:190,vol:6,full:false};
+var toastTimer=null;
+
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function setNow(t){$("now").textContent=t}
+function heard(t){$("heard-t").textContent=t?"\u201C"+t+"\u201D":"Say \u201CNinja\u201D\u2026";$("heard").classList.toggle("on",!!t)}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){e.classList.remove("show")},3200)}
+function volBars(id,n){var b=$(id).children;for(var i=0;i<b.length;i++)b[i].classList.toggle("on",i<n)}
+function show(id,on){var e=$(id);e.style.display=on?"flex":"none"}
+
+function drawPlay(){
+  var sp=SPEEDS[P.si];
+  $("p-idle").style.display=P.loaded?"none":"grid";
+  $("p-video").classList.toggle("isPaused",P.loaded&&!P.playing);
+  var c=$("p-clip");c.classList.toggle("go",P.playing);c.style.setProperty("--d",(8/sp)+"s");
+  $("p-title").textContent=P.loaded?"Beach day":"No video yet";
+  $("p-time").textContent=mmss(P.t)+" / "+mmss(P.dur);
+  $("p-bar").style.width=(P.dur?100*P.t/P.dur:0)+"%";
+  $("p-speed").textContent=(sp===1?"1x":sp+"x");
+  volBars("p-vol",P.vol);
+  $("p-mode").textContent=P.full?"Full screen":"Normal screen";
+  $("p-status").textContent=!P.loaded?"Listening":(P.playing?"Playing":"Paused");
+  $("sc-play").classList.toggle("full",P.full);
+}
+function drawRec(){
+  show("r-locked",R.phase==="locked");show("r-cam",R.phase==="recording");show("r-saved",R.phase==="saved");
+  show("r-ended",R.phase==="ended");show("r-play",R.phase==="play");
+  $("r-timer").textContent=mmss(R.secs);
+  $("r-name").textContent="My video "+(R.saved||R.n);$("r-pname").textContent="My video "+(R.saved||R.n);$("r-len").textContent=mmss(R.lastLen||0);
+}
+function drawWeb(){
+  show("w-start",W.phase==="start");show("w-share",W.phase==="share");show("w-search",W.phase==="search");show("w-site",W.phase==="site");
+  $("w-video").classList.toggle("isPaused",W.phase==="site"&&!W.playing);
+  $("w-clip").classList.toggle("go",W.playing);
+  $("w-time").textContent=mmss(W.t)+" / "+mmss(W.dur);
+  $("w-bar").style.width=(100*W.t/W.dur)+"%";
+  volBars("w-vol",W.vol);
+  $("w-mode").textContent=W.full?"Full screen":"Normal screen";
+  $("sc-web").classList.toggle("full",W.full&&W.phase==="site");
+}
+
+var PLAY={
+ play:function(){P.loaded=true;P.playing=true;P.t=0;P.si=3;return["Plays any video on your phone. A new video always starts at normal speed.","Ninja play beach day"]},
+ pause:function(){if(!P.loaded){toast(NOTHING);return["Pause has nothing to act on, so Ninja says so.","Ninja pause"]}P.playing=false;return["The video pauses.","Ninja pause"]},
+ resume:function(){if(!P.loaded){toast(NOTHING);return["Resume has nothing to act on, so Ninja says so.","Ninja resume"]}P.playing=true;return["The video carries on.","Ninja resume"]},
+ ahead:function(){if(!P.loaded){toast(NOTHING);return["Nothing to skip yet. Play a video first.","Ninja skip ahead"]}P.t=Math.min(P.dur,P.t+15);return["Jumps forward 15 seconds.","Ninja skip ahead"]},
+ back:function(){if(!P.loaded){toast(NOTHING);return["Nothing to go back in yet. Play a video first.","Ninja back"]}P.t=Math.max(0,P.t-10);return["Jumps back 10 seconds.","Ninja back"]},
+ faster:function(){if(!P.loaded){toast(NOTHING);return["Play a video first.","Ninja faster"]}P.si=Math.min(SPEEDS.length-1,P.si+1);return["One step faster, up to twice the normal speed.","Ninja faster"]},
+ slower:function(){if(!P.loaded){toast(NOTHING);return["Play a video first.","Ninja slower"]}P.si=Math.max(0,P.si-1);return["One step slower, down to a quarter speed.","Ninja slower"]},
+ normal:function(){if(!P.loaded){toast(NOTHING);return["Play a video first.","Ninja normal speed"]}P.si=3;return["Back to normal speed.","Ninja normal speed"]},
+ louder:function(){P.vol=Math.min(10,P.vol+1);return["The volume goes up one step.","Ninja louder"]},
+ softer:function(){P.vol=Math.max(0,P.vol-1);return["The volume goes down one step.","Ninja softer"]},
+ mute:function(){P.muted=P.vol;P.vol=0;return["The sound goes off.","Ninja mute"]},
+ soundon:function(){P.vol=P.muted||6;return["The sound comes back after mute.","Ninja sound on"]},
+ full:function(){P.full=true;return["The video fills the screen.","Ninja full screen"]},
+ screen:function(){P.full=false;return["Back to the normal screen.","Ninja normal screen"]},
+ nowake:function(){toast("Say Ninja first");return["Without the word Ninja, the phone does nothing but remind you to say it.","pause"]}
+};
+var REC={
+ record:function(){if(R.phase==="recording"){toast("Camera already recording");return["Ninja is already recording.","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself, even from a locked phone. A red dot and a timer show. You never touched the phone.","Ninja record"]},
+ record2:function(){if(R.phase==="recording"){toast("Camera already recording");return["Ninja is already recording.","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself. A red dot and a timer show.","Ninja record"]},
+ rstop:function(){if(R.phase!=="recording"){toast(NOTHING);return["Nothing is recording, so there is nothing to stop.","Ninja stop"]}return saveRec("Ninja stop")},
+ screenoff:function(){if(R.phase!=="recording"){return["Turn the screen off while it records to see this.","Screen turns off"]}R.phase="ended";return["A recording ends when the screen turns off. The screen then says so.","Screen turns off"]},
+ last:function(){if(R.phase==="recording")return["Stop the recording first.","Ninja play my last video"];R.phase="play";return["Plays the newest video you recorded with Ninja.","Ninja play my last video"]},
+ rreset:function(){R.phase="locked";R.secs=0;return["Back to the locked phone with Ninja listening.",""]}
+};
+function saveRec(h){R.lastLen=Math.max(R.secs,1);R.saved=R.n;R.n+=1;R.phase="saved";return["The recording is saved as My video "+R.saved+". Under a second is not kept.",h]}
+var WEB={
+ share:function(){W.phase="share";return["A small box asks before anything opens. Nothing loads until you tap Confirm.","Share to Ninja Video"]},
+ open:function(){if(W.saved){W.phase="site";W.playing=false;return["Opens the saved site in Ninja's own web screen. The video waits, paused.","Ninja open Example Videos"]}W.phase="search";return["This site is not saved yet, so Ninja opens a web search for the name.","Ninja open Example Videos"]},
+ wresume:function(){return webDo(function(){W.playing=true;return"The website's video starts."},"Ninja resume")},
+ wpause:function(){return webDo(function(){W.playing=false;return"The website's video pauses."},"Ninja pause")},
+ wahead:function(){return webDo(function(){W.t=Math.min(W.dur,W.t+15);return"Jumps forward 15 seconds."},"Ninja skip ahead")},
+ wback:function(){return webDo(function(){W.t=Math.max(0,W.t-10);return"Jumps back 10 seconds."},"Ninja back")},
+ wlouder:function(){return webDo(function(){W.vol=Math.min(10,W.vol+1);return"The volume goes up one step."},"Ninja louder")},
+ wsofter:function(){return webDo(function(){W.vol=Math.max(0,W.vol-1);return"The volume goes down one step."},"Ninja softer")},
+ wgo230:function(){return webDo(function(){W.t=150;return"Jumps to 2:30. Works on web page video."},"Ninja go to two thirty")},
+ whalf:function(){return webDo(function(){W.t=W.dur/2;return"Jumps to halfway."},"Ninja go to halfway")},
+ wbegin:function(){return webDo(function(){W.t=0;return"Jumps to the beginning."},"Ninja go to the beginning")},
+ wreplay:function(){return webDo(function(){W.t=0;W.playing=true;return"Starts the video again from the beginning."},"Ninja replay")},
+ wfull:function(){return webDo(function(){W.full=true;return"The video fills the screen."},"Ninja full screen")},
+ wnormal:function(){return webDo(function(){W.full=false;return"Back to the normal screen."},"Ninja normal screen")},
+ wstretch:function(){return webDo(function(){toast("Not available on this website.");return"Web video only has full screen and normal screen. When a site does not allow a command, Ninja says so."},"Ninja stretch")},
+ wreset:function(){W.phase="start";W.saved=false;W.playing=false;W.t=0;W.full=false;return["Back to the start. The site is not saved.",""]}
+};
+function webDo(fn,say){if(W.phase!=="site"){return["No website is open, so nothing happens. Share a link, tap Confirm, then say Ninja open and its name.",say]}return[fn(),say]}
+
+function run(act){
+  var table=scene==="play"?PLAY:(scene==="record"?REC:WEB);
+  var f=table[act];if(!f)return;
+  var r=f();var note=Array.isArray(r)?r[0]:r;var say=Array.isArray(r)?r[1]:"";
+  heard(say);setNow(note);redraw();
+}
+function redraw(){drawPlay();drawRec();drawWeb()}
+
+$("r-stop").addEventListener("click",function(){var r=saveRec("");heard("");setNow("Tap STOP RECORDING does the same as Ninja stop. "+r[0]);redraw()});
+$("w-confirm").addEventListener("click",function(){W.saved=true;W.phase="site";W.playing=false;heard("");setNow("Confirm saves the site and opens it. From now on, say Ninja open and its name.");redraw()});
+$("w-cancel").addEventListener("click",function(){W.phase="start";heard("");setNow("Cancelled. Nothing was saved or opened.");redraw()});
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");
+  if(!b)return;
+  var all=document.querySelectorAll(".chip.fresh");for(var i=0;i<all.length;i++)all[i].classList.remove("fresh");
+  b.classList.add("fresh");run(b.getAttribute("data-act"));
+});
+
+var COPY={
+ play:["Say it","Start a video, then try pause, speed and volume. Try pause before playing anything."],
+ record:["Say it","The phone is locked. Tap Ninja record."],
+ web:["Say it","Share a link to Ninja Video, tap Confirm, then control the website's video."]
+};
+function setScene(s){
+  if(!COPY[s])s="play";
+  scene=s;
+  ["play","record","web"].forEach(function(k){
+    $("sc-"+(k==="record"?"rec":k)).classList.toggle("show",k===s);
+    $("set-"+k).classList.toggle("show",k===s);
+  });
+  var tabs=document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++)tabs[i].setAttribute("aria-pressed",tabs[i].getAttribute("data-scene")===s?"true":"false");
+  $("say-h").textContent=COPY[s][0];setNow(COPY[s][1]);heard("");
+  var t=$("toast");t.classList.remove("show");redraw();
+}
+var tabsEl=document.querySelectorAll(".tab");
+for(var i=0;i<tabsEl.length;i++)tabsEl[i].addEventListener("click",function(){var s=this.getAttribute("data-scene");try{history.replaceState(null,"","#"+s)}catch(x){}setScene(s)});
+function fromHash(){var h=(location.hash||"").replace("#","");setScene(h==="record"||h==="websites"||h==="web"?(h==="record"?"record":"web"):"play")}
+window.addEventListener("hashchange",fromHash);
+
+setInterval(function(){
+  if(scene==="play"&&P.playing){P.t=Math.min(P.dur,P.t+SPEEDS[P.si]);if(P.t>=P.dur)P.playing=false;drawPlay()}
+  if(scene==="record"&&R.phase==="recording"){R.secs+=1;drawRec()}
+  if(scene==="web"&&W.playing&&W.phase==="site"){W.t=Math.min(W.dur,W.t+1);if(W.t>=W.dur)W.playing=false;drawWeb()}
+},1000);
+
+fromHash();
+})();
+</script>
+</body>
+</html>
