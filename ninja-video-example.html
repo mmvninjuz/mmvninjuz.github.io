@@ -47,8 +47,8 @@ a.brand{color:inherit;text-decoration:none}
 <header class="head"><div class="wrap">
 <a class="brand" href="./"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="30" fill="#2e3138"/><path fill="#5c5e64" transform="rotate(15 54 54)" d="M54,54 L41.4,44.8 L67.5,12.4 Q63,37.9 68.4,52.1 Z M54,54 L63.2,41.4 L95.6,67.5 Q70.2,63 55.9,68.4 Z M54,54 L66.6,63.2 L40.5,95.6 Q45,70.2 39.6,55.9 Z M54,54 L44.8,66.6 L12.4,40.5 Q37.9,45 52.1,39.6 Z"/><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>Ninjuz</a>
 <p class="kicker">Ninja Video, example</p>
-<h1>Tap a command. Watch the phone do it.</h1>
-<p class="lede">This is the real Ninja Video, drawn small. Say <b>Ninja</b>, then what you want. Here you tap instead of talk.</p>
+<h1 id="h1">Tap a command. Watch the phone do it.</h1>
+<p class="lede" id="lede">This is the real Ninja Video, drawn small. Tap a command and watch the phone do it.</p>
 </div></header>
 
 <main class="wrap">
@@ -257,6 +257,15 @@ a.brand{color:inherit;text-decoration:none}
 </div>
 </div>
 </main>
+<style>
+.mic{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:0 26px 0 14px;border:0;border-radius:999px;background:var(--y);color:#1b1d22;font:700 18px var(--display);cursor:pointer;box-shadow:0 10px 34px rgba(0,0,0,.55);white-space:nowrap}
+.mic[hidden]{display:none}
+.mic svg{width:38px;height:38px;padding:7px;border-radius:50%;background:#1b1d22;color:var(--y);flex:none}
+.mic.on{background:#fff;animation:ring 1s ease-in-out infinite}
+@keyframes ring{0%,100%{box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 0 rgba(242,204,30,.6)}50%{box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 16px rgba(242,204,30,0)}}
+.hasmic main{padding-bottom:100px}
+</style>
+<button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span id="miclabel">Tap and say a command</span></button>
 
 <footer class="foot"><div class="wrap"><p style="margin:0 0 10px"><a href="./" style="color:var(--y);font-weight:600">Back to ninjuz.com</a></p>Example only. Nothing is recorded or sent from this page, and the videos are made up. The real Ninja Video listens for your voice and plays your own videos.</div></footer>
 
@@ -355,6 +364,7 @@ var WEB={
 function webDo(fn,say){if(W.phase!=="site"){return["No website is open, so nothing happens. Share a link, tap Confirm, then say Ninja open and its name.",say]}return[fn(),say]}
 
 function run(act){
+  $("toast").classList.remove("show");
   var table=scene==="play"?PLAY:(scene==="record"?REC:WEB);
   var f=table[act];if(!f)return;
   var r=f();var note=Array.isArray(r)?r[0]:r;var say=Array.isArray(r)?r[1]:"";
@@ -400,6 +410,72 @@ setInterval(function(){
   if(scene==="record"&&R.phase==="recording"){R.secs+=1;drawRec()}
   if(scene==="web"&&W.playing&&W.phase==="site"){W.t=Math.min(W.dur,W.t+1);if(W.t>=W.dur)W.playing=false;drawWeb()}
 },1000);
+
+/* Saying a command: the words are matched to the same actions the buttons run. */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var KEYS=[
+ [/ full screen /,"full"],[/ normal screen /,"screen"],[/ normal speed /,"normal"],
+ [/ last video | recorded video /,"last"],
+ [/ halfway | half way | middle /,"half"],[/ beginning | the start /,"begin"],[/ go to /,"go230"],[/ replay /,"replay"],
+ [/ record /,"record"],[/ open /,"open"],[/ stop /,"stop"],
+ [/ resume | continue /,"resume"],[/ pause /,"pause"],
+ [/ skip ahead | skip forward | skip | forward /,"ahead"],[/ back | rewind /,"back"],
+ [/ faster | speed up /,"faster"],[/ slower | slow down | slow mo /,"slower"],
+ [/ sound on | unmute /,"soundon"],[/ mute /,"mute"],
+ [/ louder | volume up | turn it up /,"louder"],[/ softer | quieter | volume down | turn it down /,"softer"],
+ [/ play /,"play"]
+];
+var MAP={play:{play:"play"},pause:{play:"pause",web:"wpause"},resume:{play:"resume",web:"wresume"},ahead:{play:"ahead",web:"wahead"},back:{play:"back",web:"wback"},
+ faster:{play:"faster"},slower:{play:"slower"},normal:{play:"normal"},louder:{play:"louder",web:"wlouder"},softer:{play:"softer",web:"wsofter"},
+ mute:{play:"mute"},soundon:{play:"soundon"},full:{play:"full",web:"wfull"},screen:{play:"screen",web:"wnormal"},
+ record:{record:"record"},stop:{record:"rstop"},last:{record:"last"},
+ open:{web:"open"},go230:{web:"wgo230"},half:{web:"whalf"},begin:{web:"wbegin"},replay:{web:"wreplay"}};
+var HOME={record:"record",last:"record",open:"web",go230:"web",half:"web",begin:"web",replay:"web"}; /* a command that only one screen has takes you to that screen */
+function keyOf(text){
+  var s=" "+String(text).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
+  for(var i=0;i<KEYS.length;i++){if(KEYS[i][0].test(s))return KEYS[i][1]}
+  return null;
+}
+function say(text){
+  var key=keyOf(text);
+  if(!key){heard(text);toast("Try \u201CNinja pause\u201D or \u201CNinja record\u201D.");return false}
+  var m=MAP[key],to=scene;
+  if(!m[scene]){if(HOME[key])to=HOME[key];else{heard(text);return false}}
+  if(to!==scene){try{history.replaceState(null,"","#"+to)}catch(x){}setScene(to)}
+  var act=m[to],all=document.querySelectorAll(".chip.fresh");
+  for(var i=0;i<all.length;i++)all[i].classList.remove("fresh");
+  var chip=document.querySelector('[data-act="'+act+'"]');if(chip)chip.classList.add("fresh");
+  run(act);heard(text);
+  return true;
+}
+window.ninjaKey=keyOf;window.ninjaSay=say;
+var mic=$("mic");
+if(SR&&window.isSecureContext){
+  mic.hidden=false;document.body.classList.add("hasmic");
+  $("h1").textContent="Say a command. Watch the phone do it.";
+  $("lede").innerHTML="This is the real Ninja Video, drawn small. Tap the yellow mic and say <b>\u201CNinja\u00A0pause\u201D</b>, or tap any command.";
+  var rec=null;
+  var idle=function(){mic.classList.remove("on");$("miclabel").textContent="Tap and say a command";rec=null};
+  mic.addEventListener("click",function(){
+    if(rec){rec.stop();return}
+    try{rec=new SR()}catch(x){toast("Your browser can\u2019t listen here. Tap a command instead.");return}
+    rec.lang="en-AU";rec.interimResults=true;rec.maxAlternatives=1;
+    var done=false;
+    heard("");$("heard").classList.add("on");
+    mic.classList.add("on");$("miclabel").textContent="Listening\u2026 tap to stop";
+    rec.onresult=function(e){
+      var txt="";for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
+      heard(txt);
+      if(e.results[e.results.length-1].isFinal){done=true;say(txt)}
+    };
+    rec.onerror=function(e){
+      done=true;heard("");
+      toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"The mic isn\u2019t allowed here. Allow it for this site, or tap a command.":e.error==="no-speech"?"Didn\u2019t hear anything. Tap the mic and try again.":"Didn\u2019t catch that. Tap the mic and try again.");
+    };
+    rec.onend=function(){if(!done){heard("");toast("Didn\u2019t catch that. Tap the mic and try again.")}idle()};
+    try{rec.start()}catch(x){idle();toast("The mic didn\u2019t start. Tap a command instead.")}
+  });
+}
 
 fromHash();
 })();
