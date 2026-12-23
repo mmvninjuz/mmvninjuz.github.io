@@ -41,7 +41,7 @@ a.brand{color:inherit;text-decoration:none}
 .pw{width:100%;display:flex;justify-content:center}
 @media (min-width:860px){.stage{grid-template-columns:340px 1fr;justify-items:stretch;gap:48px}.pw{position:sticky;top:18px}}
 /* Narrow screens: the phone stays pinned at the top and the explanation sits under it, so the commands scroll beneath both. */
-@media (max-width:859px){.stage{gap:0}.pw{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -18px;width:calc(100% + 36px);padding:8px 18px 6px}.phone{aspect-ratio:auto;height:390px}.video{aspect-ratio:16/9}.side{display:block}.side>*{margin-bottom:16px}.now{position:sticky;top:404px;z-index:19;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 0 0 6px var(--bg)}.say-h{display:none}}
+@media (max-width:859px){.stage{gap:0}.pw{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -18px;width:calc(100% + 36px);padding:8px 18px 6px}.phone{aspect-ratio:auto;height:390px}.video{aspect-ratio:16/9}.side{display:block}.side>*{margin-bottom:16px}.say-h{display:none}}
 .foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);font-size:14px}
 </style>
 <header class="head"><div class="wrap">
@@ -139,7 +139,6 @@ a.brand{color:inherit;text-decoration:none}
 <div><b id="r-name" style="font-family:var(--display);font-size:17px">My video 4</b><div id="r-len" style="color:var(--soft);font-size:14px">0:07</div></div></div>
 <p style="color:var(--soft);font-size:14px">Under a second is not kept.</p>
 </div>
-<div id="r-ended" style="flex:1;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font:600 17px var(--display);color:var(--soft);background:#0b0c0e;margin:-14px -14px 0">Recording ended - screen turned off</div>
 <div id="r-play" style="flex:1;display:none;flex-direction:column">
 <div class="bar-top"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>Ninja Video</div>
 <div class="video"><div class="clip cam go"></div></div>
@@ -194,14 +193,11 @@ a.brand{color:inherit;text-decoration:none}
 .chip:hover{border-color:var(--y)}
 .chip.fresh{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 20px rgba(242,204,30,.18)}
 .chip.wide{flex:1 1 100%}
-.now{padding:16px 18px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--y)}
-.now b{display:block;color:var(--y);font-size:14px;margin-bottom:4px}
 .set{display:none;flex-direction:column;gap:18px}
 .set.show{display:flex}
 </style>
 <div class="side">
 <h2 class="say-h" id="say-h">Say it</h2>
-<div class="now" aria-live="polite"><b>What you are seeing</b><span id="now">Pick a command.</span></div>
 
 <div class="set show" id="set-play">
 <div class="group"><p>Start a video</p><div class="chips">
@@ -231,11 +227,10 @@ a.brand{color:inherit;text-decoration:none}
 <button type="button" class="chip wide" data-act="record">Ninja record<small>The camera opens and records. A red dot and a timer show.</small></button></div></div>
 <div class="group"><p>While it records</p><div class="chips">
 <button type="button" class="chip" data-act="rstop">Ninja stop<small>Saves it as My video 1, 2, 3 and so on</small></button>
-<button type="button" class="chip" data-act="screenoff">Screen turns off<small>Recording ends by itself</small></button>
 <button type="button" class="chip" data-act="record2">Ninja record again<small>Already recording</small></button></div></div>
 <div class="group"><p>Afterwards</p><div class="chips">
 <button type="button" class="chip" data-act="last">Ninja play my last video</button>
-<button type="button" class="chip" data-act="rreset">Start again<small>Back to the locked phone</small></button></div></div>
+<button type="button" class="chip" data-act="rreset">Ninja awaits your next command</button></div></div>
 </div>
 
 <div class="set" id="set-web">
@@ -278,7 +273,7 @@ var W={phase:"start",saved:false,playing:false,t:0,dur:190,vol:6,full:false};
 var toastTimer=null;
 
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
-function setNow(t){$("now").textContent=t}
+function setNow(){}
 function heard(t){$("heard-t").textContent=t?"\u201C"+t+"\u201D":"Say \u201CNinja\u201D\u2026";$("heard").classList.toggle("on",!!t)}
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){e.classList.remove("show")},3200)}
 function volBars(id,n){var b=$(id).children;for(var i=0;i<b.length;i++)b[i].classList.toggle("on",i<n)}
@@ -300,7 +295,7 @@ function drawPlay(){
 }
 function drawRec(){
   show("r-locked",R.phase==="locked");show("r-cam",R.phase==="recording");show("r-saved",R.phase==="saved");
-  show("r-ended",R.phase==="ended");show("r-play",R.phase==="play");
+  show("r-play",R.phase==="play");
   $("r-timer").textContent=mmss(R.secs);
   $("r-name").textContent="My video "+(R.saved||R.n);$("r-pname").textContent="My video "+(R.saved||R.n);$("r-len").textContent=mmss(R.lastLen||0);
 }
@@ -336,7 +331,6 @@ var REC={
  record:function(){if(R.phase==="recording"){toast("Camera already recording");return["Ninja is already recording.","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself, even from a locked phone. A red dot and a timer show. You never touched the phone.","Ninja record"]},
  record2:function(){if(R.phase==="recording"){toast("Camera already recording");return["Ninja is already recording.","Ninja record"]}R.phase="recording";R.secs=0;return["The camera opens by itself. A red dot and a timer show.","Ninja record"]},
  rstop:function(){if(R.phase!=="recording"){toast(NOTHING);return["Nothing is recording, so there is nothing to stop.","Ninja stop"]}return saveRec("Ninja stop")},
- screenoff:function(){if(R.phase!=="recording"){return["Turn the screen off while it records to see this.","Screen turns off"]}R.phase="ended";return["A recording ends when the screen turns off. The screen then says so.","Screen turns off"]},
  last:function(){if(R.phase==="recording")return["Stop the recording first.","Ninja play my last video"];R.phase="play";return["Plays the newest video you recorded with Ninja.","Ninja play my last video"]},
  rreset:function(){R.phase="locked";R.secs=0;return["Back to the locked phone with Ninja listening.",""]}
 };
