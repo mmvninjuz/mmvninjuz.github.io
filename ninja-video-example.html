@@ -450,13 +450,14 @@ function say(text){
 }
 window.ninjaKey=keyOf;window.ninjaSay=say;
 var mic=$("mic");
-if(SR&&window.isSecureContext){
+{
   mic.hidden=false;document.body.classList.add("hasmic");
   $("h1").textContent="Say a command. Watch the phone do it.";
   $("lede").innerHTML="This is the real Ninja Video, drawn small. Tap the yellow mic and say <b>\u201CNinja\u00A0pause\u201D</b>, or tap any command.";
   var rec=null;
   var idle=function(){mic.classList.remove("on");$("miclabel").textContent="Tap and say a command";rec=null};
   mic.addEventListener("click",function(){
+    if(!SR||!window.isSecureContext){heard("");toast("This browser can\u2019t listen. Open this page in Chrome, or tap a command.");return}
     if(rec){rec.stop();return}
     try{rec=new SR()}catch(x){toast("Your browser can\u2019t listen here. Tap a command instead.");return}
     rec.lang="en-AU";rec.interimResults=true;rec.maxAlternatives=1;
