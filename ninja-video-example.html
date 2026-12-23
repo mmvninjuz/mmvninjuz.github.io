@@ -278,10 +278,11 @@ var P={loaded:false,playing:false,t:0,dur:150,si:3,vol:6,full:false};
 var R={phase:"locked",secs:0,n:4};
 var W={phase:"start",saved:false,playing:false,t:0,dur:190,vol:6,full:false};
 var toastTimer=null;
+var listening=false;
 
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 function setNow(){}
-function heard(t){$("heard-t").textContent=t?"\u201C"+t+"\u201D":"Say \u201CNinja\u201D\u2026";$("heard").classList.toggle("on",!!t)}
+function heard(t){$("heard-t").textContent=t?"\u201C"+t+"\u201D":"Say \u201CNinja\u201D\u2026";$("heard").classList.toggle("on",!!t||listening)}
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){e.classList.remove("show")},3200)}
 function volBars(id,n){var b=$(id).children;for(var i=0;i<b.length;i++)b[i].classList.toggle("on",i<n)}
 function show(id,on){var e=$(id);e.style.display=on?"flex":"none"}
@@ -436,7 +437,7 @@ function keyOf(text){
 }
 function say(text){
   var key=keyOf(text);
-  if(!key){heard(text);toast("Try \u201CNinja pause\u201D or \u201CNinja record\u201D.");return false}
+  if(!key){heard(text);if(!listening)toast("Try \u201CNinja pause\u201D or \u201CNinja record\u201D.");return false}
   var m=MAP[key],to=scene;
   if(!m[scene]){if(HOME[key])to=HOME[key];else{heard(text);return false}}
   if(to!==scene){try{history.replaceState(null,"","#"+to)}catch(x){}setScene(to)}
@@ -451,28 +452,36 @@ var mic=$("mic");
 {
   mic.hidden=false;document.body.classList.add("hasmic");
   $("h1").textContent="Say a command. Watch the phone do it.";
-  $("lede").innerHTML="This is the real Ninja Video, drawn small. Tap the yellow mic and say <b>\u201CNinja\u00A0pause\u201D</b>, or tap any command.";
-  var rec=null;
-  var idle=function(){mic.classList.remove("on");$("miclabel").textContent="Tap and say a command";rec=null};
-  mic.addEventListener("click",function(){
-    if(!SR||!window.isSecureContext){heard("");toast("This browser can\u2019t listen. Open this page in Chrome, or tap a command.");return}
-    if(rec){rec.stop();return}
-    try{rec=new SR()}catch(x){toast("Your browser can\u2019t listen here. Tap a command instead.");return}
-    rec.lang="en-AU";rec.interimResults=true;rec.maxAlternatives=1;
-    var done=false;
-    heard("");$("heard").classList.add("on");
-    mic.classList.add("on");$("miclabel").textContent="Listening\u2026 tap to stop";
-    rec.onresult=function(e){
+  $("lede").innerHTML="This is the real Ninja Video, drawn small. Tap the yellow mic once, then say a command, and another. Or tap any command.";
+  var rec=null,fails=0,lastWord=0;
+  var ui=function(){mic.classList.toggle("on",listening);$("miclabel").textContent=listening?"Listening\u2026 tap to stop":"Tap and say a command";heard("")};
+  var stop=function(msg){listening=false;if(msg)toast(msg);ui()};
+  /* One tap switches listening on. Each phrase is one short listen; when it ends, the next starts straight away. */
+  var listen=function(){
+    var r;
+    try{r=new SR()}catch(x){stop("Your browser can\u2019t listen here. Tap a command instead.");return}
+    rec=r;r.lang="en-AU";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onresult=function(e){
       var txt="";for(var k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
       heard(txt);
-      if(e.results[e.results.length-1].isFinal){done=true;say(txt)}
+      if(e.results[e.results.length-1].isFinal){fails=0;lastWord=Date.now();say(txt)}
     };
-    rec.onerror=function(e){
-      done=true;heard("");
-      toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"The mic isn\u2019t allowed here. Allow it for this site, or tap a command.":e.error==="no-speech"?"Didn\u2019t hear anything. Tap the mic and try again.":"Didn\u2019t catch that. Tap the mic and try again.");
+    r.onerror=function(e){
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){stop("The mic isn\u2019t allowed here. Allow it for this site, or tap a command.")}
+      else if(e.error!=="no-speech"&&e.error!=="aborted"){fails++}
     };
-    rec.onend=function(){if(!done){heard("");toast("Didn\u2019t catch that. Tap the mic and try again.")}idle()};
-    try{rec.start()}catch(x){idle();toast("The mic didn\u2019t start. Tap a command instead.")}
+    r.onend=function(){
+      rec=null;
+      if(!listening)return;
+      if(fails>=4||Date.now()-lastWord>120000){stop("Stopped listening. Tap the mic to start again.");return}
+      listen();
+    };
+    try{r.start()}catch(x){stop("The mic didn\u2019t start. Tap a command instead.")}
+  };
+  mic.addEventListener("click",function(){
+    if(!SR||!window.isSecureContext){heard("");toast("This browser can\u2019t listen. Open this page in Chrome, or tap a command.");return}
+    if(listening){listening=false;try{rec&&rec.stop()}catch(x){}ui();return}
+    listening=true;fails=0;lastWord=Date.now();ui();listen();
   });
 }
 
