@@ -244,7 +244,8 @@ a.brand{color:inherit;text-decoration:none}
 <div class="group"><p>Save a website</p><div class="chips">
 <button type="button" class="chip wide" data-act="share">Share a link to Ninja Video<small>From your browser's share button. Tap Confirm to save the site.</small></button></div></div>
 <div class="group"><p>Open it by voice</p><div class="chips">
-<button type="button" class="chip" data-act="open">Ninja open Example Videos<small>Opens a saved site, or searches the web</small></button></div></div>
+<button type="button" class="chip" data-act="open">Ninja open Example Videos<small>Opens the site, video waiting</small></button>
+<button type="button" class="chip" data-act="wplay">Ninja play<small>Opens the site if needed, then plays</small></button></div></div>
 <div class="group"><p>Control its video</p><div class="chips">
 <button type="button" class="chip" data-act="wresume">Ninja resume</button>
 <button type="button" class="chip" data-act="wpause">Ninja pause</button>
@@ -344,7 +345,8 @@ var REC={
 function saveRec(h){R.lastLen=Math.max(R.secs,1);R.saved=R.n;R.n+=1;R.phase="saved";return["The recording is saved as My video "+R.saved+". Under a second is not kept.",h]}
 var WEB={
  share:function(){W.phase="share";return["A small box asks before anything opens. Nothing loads until you tap Confirm.","Share to Ninja Video"]},
- open:function(){if(W.saved){W.phase="site";W.playing=false;return["Opens the saved site in Ninja's own web screen. The video waits, paused.","Ninja open Example Videos"]}W.phase="search";return["This site is not saved yet, so Ninja opens a web search for the name.","Ninja open Example Videos"]},
+ open:function(){if(W.phase!=="site"){W.phase="site";W.t=0;W.playing=false}return["Opens the website in Ninja's own web screen. The video waits, paused.","Ninja open Example Videos"]},
+ wplay:function(){if(W.phase!=="site"){W.phase="site";W.t=0}W.playing=true;return["The website opens if it is not open yet, and its video plays.","Ninja play"]},
  wresume:function(){return webDo(function(){W.playing=true;return"The website's video starts."},"Ninja resume")},
  wpause:function(){return webDo(function(){W.playing=false;return"The website's video pauses."},"Ninja pause")},
  wahead:function(){return webDo(function(){W.t=Math.min(W.dur,W.t+15);return"Jumps forward 15 seconds."},"Ninja skip ahead")},
@@ -360,7 +362,7 @@ var WEB={
  wstretch:function(){return webDo(function(){toast("Not available on this website.");return"Web video only has full screen and normal screen. When a site does not allow a command, Ninja says so."},"Ninja stretch")},
  wreset:function(){W.phase="start";W.saved=false;W.playing=false;W.t=0;W.full=false;return["Back to the start. The site is not saved.",""]}
 };
-function webDo(fn,say){if(W.phase!=="site"){return["No website is open, so nothing happens. Share a link, tap Confirm, then say Ninja open and its name.",say]}return[fn(),say]}
+function webDo(fn,say){if(W.phase!=="site"){toast(NOTHING);return["No website is open, so nothing happens. Share a link, tap Confirm, then say Ninja open and its name.",say]}return[fn(),say]}
 
 function run(act){
   $("toast").classList.remove("show");
@@ -424,11 +426,12 @@ var KEYS=[
  [/ louder | volume up | turn it up /,"louder"],[/ softer | quieter | volume down | turn it down /,"softer"],
  [/ play /,"play"]
 ];
-var MAP={play:{play:"play"},pause:{play:"pause",web:"wpause"},resume:{play:"resume",web:"wresume"},ahead:{play:"ahead",web:"wahead"},back:{play:"back",web:"wback"},
+var MAP={play:{play:"play",web:"wplay"},pause:{play:"pause",web:"wpause"},resume:{play:"resume",web:"wresume"},ahead:{play:"ahead",web:"wahead"},back:{play:"back",web:"wback"},
  faster:{play:"faster"},slower:{play:"slower"},normal:{play:"normal"},louder:{play:"louder",web:"wlouder"},softer:{play:"softer",web:"wsofter"},
  mute:{play:"mute"},soundon:{play:"soundon"},full:{play:"full",web:"wfull"},screen:{play:"screen",web:"wnormal"},
  record:{record:"record"},stop:{record:"rstop"},last:{record:"last"},
  open:{web:"open"},go230:{web:"wgo230"},half:{web:"whalf"},begin:{web:"wbegin"},replay:{web:"wreplay"}};
+var HINT={play:"Try \u201CNinja play beach day\u201D.",record:"Try \u201CNinja record\u201D.",web:"Try \u201CNinja open Example Videos\u201D."};
 var HOME={record:"record",last:"record",open:"web",go230:"web",half:"web",begin:"web",replay:"web"}; /* a command that only one screen has takes you to that screen */
 function keyOf(text){
   var s=" "+String(text).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
@@ -437,9 +440,9 @@ function keyOf(text){
 }
 function say(text){
   var key=keyOf(text);
-  if(!key){heard(text);if(!listening)toast("Try \u201CNinja pause\u201D or \u201CNinja record\u201D.");return false}
+  if(!key){heard(text);if(!listening)toast("Try \u201CNinja pause\u201D or \u201CNinja record\u201D.");else if(/ninja/i.test(text))toast(HINT[scene]);return false}
   var m=MAP[key],to=scene;
-  if(!m[scene]){if(HOME[key])to=HOME[key];else{heard(text);return false}}
+  if(!m[scene]){if(HOME[key])to=HOME[key];else{heard(text);if(scene==="web")toast("Not available on this website.");return false}}
   if(to!==scene){try{history.replaceState(null,"","#"+to)}catch(x){}setScene(to)}
   var act=m[to],all=document.querySelectorAll(".chip.fresh");
   for(var i=0;i<all.length;i++)all[i].classList.remove("fresh");
