@@ -175,10 +175,18 @@ a.brand{color:inherit;text-decoration:none}
 <div style="padding:10px 12px;border-radius:12px;background:#2e3138;font-size:14px"><b>Example Videos on the web</b><br><span style="color:var(--soft)">More about the site.</span></div>
 <p class="statusline" style="margin:0">A website Ninja has not saved yet opens as a web search.</p>
 </div>
+<div id="w-list" style="flex:1;display:none;flex-direction:column;gap:7px">
+<div class="bar-top" style="margin-bottom:0"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>videos.example.com</div>
+<b class="wl-h">Example Videos</b>
+<button type="button" class="vcard on" id="vc0" data-act="wsel0"><span class="thumb t0"></span><span class="vtx"><b>Sunset time-lapse</b><small>3:10</small></span><span class="ch">Chosen</span></button>
+<button type="button" class="vcard" id="vc1" data-act="wsel1"><span class="thumb t1"></span><span class="vtx"><b>Harbour at night</b><small>2:55</small></span><span class="ch">Chosen</span></button>
+<button type="button" class="vcard" id="vc2" data-act="wsel2"><span class="thumb t2"></span><span class="vtx"><b>Mountain walk</b><small>4:05</small></span><span class="ch">Chosen</span></button>
+<p class="statusline" style="margin:2px 0 0">Tap a video to choose it. Then say “Ninja play this video”.</p>
+</div>
 <div id="w-site" style="flex:1;display:none;flex-direction:column">
 <div class="bar-top"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#f2cc1e" d="M29,32 L41,32 L41,78 L29,78 Z M67,32 L79,32 L79,78 L67,78 Z M26.7,22 L41,32 L79,78 L81.3,88 L67,78 L29,32 Z"/></svg>videos.example.com</div>
 <div class="video" id="w-video"><div class="clip" id="w-clip" style="--d:8s"></div><div class="paused"><i></i></div></div>
-<div class="meta"><b>Sunset time-lapse</b><span id="w-time">0:00 / 3:10</span></div>
+<div class="meta"><b id="w-vt">Sunset time-lapse</b><span id="w-time">0:00 / 3:10</span></div>
 <div class="pbar"><i id="w-bar"></i></div>
 <div class="badges"><span class="vol" id="w-vol" aria-label="Volume"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="badge" id="w-mode">Normal screen</span></div>
 <p class="statusline" id="w-status">Ninja's own web screen.</p>
@@ -202,6 +210,21 @@ a.brand{color:inherit;text-decoration:none}
 .chip.wide{flex:1 1 100%}
 .set{display:none;flex-direction:column;gap:18px}
 .set.show{display:flex}
+.wl-h{font:700 17px var(--display)}
+.vcard{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:12px;border:1.5px solid var(--line);background:#2e3138;text-align:left;cursor:pointer;color:var(--ink);transition:border-color .2s}
+.vcard .thumb{position:relative;flex:none;width:66px;aspect-ratio:16/10;border-radius:8px;overflow:hidden}
+.vcard .thumb::after{content:"";position:absolute;left:50%;top:50%;margin:-8px 0 0 -5px;border-left:12px solid rgba(255,255,255,.92);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.vcard .vtx{display:flex;flex-direction:column;flex:1;min-width:0}
+.vcard .vtx b{font:600 14px var(--display)}
+.vcard .vtx small{color:var(--soft);font-size:12px}
+.vcard .ch{display:none;font-size:11px;font-weight:700;color:#1b1d22;background:var(--y);border-radius:999px;padding:2px 9px}
+.vcard.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+.vcard.on .ch{display:inline-block}
+.t0{background:linear-gradient(180deg,#1d3a5f 0%,#e07a3f 62%,#f2cc1e 100%)}
+.t1{background:linear-gradient(180deg,#0a1530 0%,#2b4f80 58%,#12283d 100%)}
+.t2{background:linear-gradient(180deg,#6aa0c8 0%,#a3bd9c 55%,#46583a 100%)}
+.clip.v1{background:linear-gradient(180deg,#0a1530 0%,#2b4f80 58%,#12283d 100%)}
+.clip.v2{background:linear-gradient(180deg,#6aa0c8 0%,#a3bd9c 55%,#46583a 100%)}
 </style>
 <div class="side">
 <h2 class="say-h" id="say-h">Say it</h2>
@@ -243,9 +266,14 @@ a.brand{color:inherit;text-decoration:none}
 <div class="set" id="set-web">
 <div class="group"><p>Save a website</p><div class="chips">
 <button type="button" class="chip wide" data-act="share">Share a link to Ninja Video<small>From your browser's share button. Tap Confirm to save the site.</small></button></div></div>
-<div class="group"><p>Open it by voice</p><div class="chips">
-<button type="button" class="chip" data-act="open">Ninja open Example Videos<small>Opens the site, video waiting</small></button>
-<button type="button" class="chip" data-act="wplay">Ninja play<small>Opens the site if needed, then plays</small></button></div></div>
+<div class="group"><p>Go to the website</p><div class="chips">
+<button type="button" class="chip" data-act="open">Ninja open Example Videos<small>Opens the site and its list of videos</small></button></div></div>
+<div class="group"><p>Choose a video (you tap it, like any web page)</p><div class="chips">
+<button type="button" class="chip" data-act="wsel0">Tap Sunset time-lapse</button>
+<button type="button" class="chip" data-act="wsel1">Tap Harbour at night</button>
+<button type="button" class="chip" data-act="wsel2">Tap Mountain walk</button></div></div>
+<div class="group"><p>Play it by voice</p><div class="chips">
+<button type="button" class="chip" data-act="wplay">Ninja play this video<small>Plays the video you chose</small></button></div></div>
 <div class="group"><p>Control its video</p><div class="chips">
 <button type="button" class="chip" data-act="wresume">Ninja resume</button>
 <button type="button" class="chip" data-act="wpause">Ninja pause</button>
@@ -277,7 +305,8 @@ var NOTHING="Nothing is playing. Say Ninja play, then a video name.";
 var scene="play";
 var P={loaded:false,playing:false,t:0,dur:150,si:3,vol:6,full:false};
 var R={phase:"locked",secs:0,n:4};
-var W={phase:"start",saved:false,playing:false,t:0,dur:190,vol:6,full:false};
+var W={phase:"start",saved:false,playing:false,t:0,dur:190,vol:6,full:false,sel:0,vid:0};
+var VIDS=[{t:"Sunset time-lapse",d:190},{t:"Harbour at night",d:175},{t:"Mountain walk",d:245}];
 var toastTimer=null;
 var listening=false;
 
@@ -309,9 +338,11 @@ function drawRec(){
   $("r-name").textContent="My video "+(R.saved||R.n);$("r-pname").textContent="My video "+(R.saved||R.n);$("r-len").textContent=mmss(R.lastLen||0);
 }
 function drawWeb(){
-  show("w-start",W.phase==="start");show("w-share",W.phase==="share");show("w-search",W.phase==="search");show("w-site",W.phase==="site");
+  show("w-start",W.phase==="start");show("w-share",W.phase==="share");show("w-search",W.phase==="search");show("w-list",W.phase==="list");show("w-site",W.phase==="site");
+  for(var i=0;i<VIDS.length;i++)$("vc"+i).classList.toggle("on",W.sel===i);
+  $("w-vt").textContent=VIDS[W.vid].t;
   $("w-video").classList.toggle("isPaused",W.phase==="site"&&!W.playing);
-  $("w-clip").classList.toggle("go",W.playing);
+  $("w-clip").className="clip v"+W.vid+(W.playing?" go":"");
   $("w-time").textContent=mmss(W.t)+" / "+mmss(W.dur);
   $("w-bar").style.width=(100*W.t/W.dur)+"%";
   volBars("w-vol",W.vol);
@@ -345,23 +376,28 @@ var REC={
 function saveRec(h){R.lastLen=Math.max(R.secs,1);R.saved=R.n;R.n+=1;R.phase="saved";return["The recording is saved as My video "+R.saved+". Under a second is not kept.",h]}
 var WEB={
  share:function(){W.phase="share";return["A small box asks before anything opens. Nothing loads until you tap Confirm.","Share to Ninja Video"]},
- open:function(){if(W.phase!=="site"){W.phase="site";W.t=0;W.playing=false}return["Opens the website in Ninja's own web screen. The video waits, paused.","Ninja open Example Videos"]},
- wplay:function(){if(W.phase!=="site"){W.phase="site";W.t=0}W.playing=true;return["The website opens if it is not open yet, and its video plays.","Ninja play"]},
+ open:function(){W.phase="list";W.playing=false;return["Opens the website in Ninja's own web screen. It shows the site's videos. Tap the one you want.","Ninja open Example Videos"]},
+ wplay:function(){
+  if(W.phase==="list"){W.phase="site";W.vid=W.sel;W.dur=VIDS[W.vid].d;W.t=0;W.playing=true;return["The video you chose plays.","Ninja play this video"]}
+  if(W.phase==="site"){W.playing=true;return["The video plays.","Ninja play this video"]}
+  W.phase="list";W.playing=false;return["The website opens with its videos. Choose one, then say Ninja play this video.","Ninja play this video"]},
+ wsel0:function(){return wsel(0)},wsel1:function(){return wsel(1)},wsel2:function(){return wsel(2)},
  wresume:function(){return webDo(function(){W.playing=true;return"The website's video starts."},"Ninja resume")},
  wpause:function(){return webDo(function(){W.playing=false;return"The website's video pauses."},"Ninja pause")},
  wahead:function(){return webDo(function(){W.t=Math.min(W.dur,W.t+15);return"Jumps forward 15 seconds."},"Ninja skip ahead")},
  wback:function(){return webDo(function(){W.t=Math.max(0,W.t-10);return"Jumps back 10 seconds."},"Ninja back")},
  wlouder:function(){return webDo(function(){W.vol=Math.min(10,W.vol+1);return"The volume goes up one step."},"Ninja louder")},
  wsofter:function(){return webDo(function(){W.vol=Math.max(0,W.vol-1);return"The volume goes down one step."},"Ninja softer")},
- wgo230:function(){return webDo(function(){W.t=150;return"Jumps to 2:30. Works on web page video."},"Ninja go to two thirty")},
+ wgo230:function(){return webDo(function(){W.t=Math.min(W.dur,150);return"Jumps to 2:30. Works on web page video."},"Ninja go to two thirty")},
  whalf:function(){return webDo(function(){W.t=W.dur/2;return"Jumps to halfway."},"Ninja go to halfway")},
  wbegin:function(){return webDo(function(){W.t=0;return"Jumps to the beginning."},"Ninja go to the beginning")},
  wreplay:function(){return webDo(function(){W.t=0;W.playing=true;return"Starts the video again from the beginning."},"Ninja replay")},
  wfull:function(){return webDo(function(){W.full=true;return"The video fills the screen."},"Ninja full screen")},
  wnormal:function(){return webDo(function(){W.full=false;return"Back to the normal screen."},"Ninja normal screen")},
  wstretch:function(){return webDo(function(){toast("Not available on this website.");return"Web video only has full screen and normal screen. When a site does not allow a command, Ninja says so."},"Ninja stretch")},
- wreset:function(){W.phase="start";W.saved=false;W.playing=false;W.t=0;W.full=false;return["Back to the start. The site is not saved.",""]}
+ wreset:function(){W.phase="start";W.saved=false;W.playing=false;W.t=0;W.full=false;W.sel=0;W.vid=0;W.dur=VIDS[0].d;return["Back to the start. The site is not saved.",""]}
 };
+function wsel(i){W.sel=i;W.phase="list";W.playing=false;return["You tap "+VIDS[i].t+". It is marked Chosen. Now say Ninja play this video.",""]}
 function webDo(fn,say){if(W.phase!=="site"){toast(NOTHING);return["No website is open, so nothing happens. Share a link, tap Confirm, then say Ninja open and its name.",say]}return[fn(),say]}
 
 function run(act){
@@ -374,7 +410,7 @@ function run(act){
 function redraw(){drawPlay();drawRec();drawWeb()}
 
 $("r-stop").addEventListener("click",function(){var r=saveRec("");heard("");setNow("Tap STOP RECORDING does the same as Ninja stop. "+r[0]);redraw()});
-$("w-confirm").addEventListener("click",function(){W.saved=true;W.phase="site";W.playing=false;heard("");setNow("Confirm saves the site and opens it. From now on, say Ninja open and its name.");redraw()});
+$("w-confirm").addEventListener("click",function(){W.saved=true;W.phase="site";W.vid=0;W.sel=0;W.dur=VIDS[0].d;W.t=0;W.playing=false;heard("");setNow("Confirm saves the site and opens it. From now on, say Ninja open and its name.");redraw()});
 $("w-cancel").addEventListener("click",function(){W.phase="start";heard("");setNow("Cancelled. Nothing was saved or opened.");redraw()});
 
 document.addEventListener("click",function(e){
@@ -431,7 +467,7 @@ var MAP={play:{play:"play",web:"wplay"},pause:{play:"pause",web:"wpause"},resume
  mute:{play:"mute"},soundon:{play:"soundon"},full:{play:"full",web:"wfull"},screen:{play:"screen",web:"wnormal"},
  record:{record:"record"},stop:{record:"rstop"},last:{record:"last"},
  open:{web:"open"},go230:{web:"wgo230"},half:{web:"whalf"},begin:{web:"wbegin"},replay:{web:"wreplay"}};
-var HINT={play:"Try \u201CNinja play beach day\u201D.",record:"Try \u201CNinja record\u201D.",web:"Try \u201CNinja open Example Videos\u201D."};
+var HINT={play:"Try \u201CNinja play beach day\u201D.",record:"Try \u201CNinja record\u201D.",web:"Try \u201CNinja play this video\u201D."};
 var HOME={record:"record",last:"record",open:"web",go230:"web",half:"web",begin:"web",replay:"web"}; /* a command that only one screen has takes you to that screen */
 function keyOf(text){
   var s=" "+String(text).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
