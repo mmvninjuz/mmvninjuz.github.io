@@ -205,6 +205,7 @@ a.brand{color:inherit;text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:48px;padding:6px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;font-size:16px;text-align:left;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;transition:border-color .2s}
 .chip small{display:block;color:var(--soft);font-size:13px;font-weight:500;line-height:1.25}
+.chip .soon{display:inline-block;align-self:flex-start;margin-top:4px;padding:1px 8px;border:1px solid var(--y);border-radius:999px;color:var(--y);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .chip:hover{border-color:var(--y)}
 .chip.fresh{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 20px rgba(242,204,30,.18)}
 .chip.wide{flex:1 1 100%}
@@ -273,7 +274,7 @@ a.brand{color:inherit;text-decoration:none}
 <button type="button" class="chip" data-act="wsel1">Tap Harbour at night</button>
 <button type="button" class="chip" data-act="wsel2">Tap Mountain walk</button></div></div>
 <div class="group"><p>Play it by voice</p><div class="chips">
-<button type="button" class="chip" data-act="wplay">Ninja play this video<small>Plays the video you chose</small></button></div></div>
+<button type="button" class="chip" data-act="wplay">Ninja play this video<small>Plays the video you chose</small><span class="soon">Coming soon</span></button></div></div>
 <div class="group"><p>Control its video</p><div class="chips">
 <button type="button" class="chip" data-act="wresume">Ninja resume</button>
 <button type="button" class="chip" data-act="wpause">Ninja pause</button>
